@@ -3,221 +3,273 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wikidata Explorer — Knowledge Graph</title>
+    <title>Wiki-1 — Sidebar + Live Graf</title>
     <link rel="stylesheet" href="css/variables.css">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/buttons.css">
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
     <script src="https://cdn.jsdelivr.net/npm/pako@2/dist/pako.min.js"></script>
     <style>
-        body { display: block; height: auto; min-height: 100vh; }
+        body { display: flex; flex-direction: row; height: 100vh; overflow: hidden; }
 
-        .wd-container { max-width: 1400px; margin: 0 auto; padding: var(--sp-xl) var(--sp-lg); }
-
-        .wd-header {
-            display: flex; align-items: center; gap: var(--sp-md); margin-bottom: var(--sp-xl);
+        /* Left sidebar */
+        .sidebar {
+            width: 320px; min-width: 320px; background: var(--color-bg-secondary);
+            border-right: 1px solid var(--color-border-primary);
+            display: flex; flex-direction: column; overflow: hidden;
         }
-        .wd-header .logo { font-weight: 700; font-size: 1.1em; color: var(--color-accent); }
-        .wd-header a { color: var(--color-accent); font-size: 13px; text-decoration: none; }
-        .wd-header a:hover { text-decoration: underline; }
-
-        .wd-search { display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-xl); }
-        .wd-search input[type="text"] {
-            flex: 1; padding: 10px var(--sp-md); background: var(--color-bg-tertiary); color: var(--color-text);
-            border: 1px solid var(--color-border-primary); border-radius: var(--radius-md); font-size: 14px;
-        }
-        .wd-search input[type="text"]:focus { outline: none; border-color: var(--color-accent); }
-        .wd-search select {
-            padding: 10px var(--sp-sm); background: var(--color-bg-tertiary); color: var(--color-text);
-            border: 1px solid var(--color-border-primary); border-radius: var(--radius-md); font-size: 13px;
-        }
-        .wd-search select option { background: var(--color-bg-tertiary); }
-
-        .wd-results-bar { display: flex; flex-direction: column; gap: var(--sp-xs); margin-bottom: var(--sp-xl); }
-        .wd-result {
-            padding: 10px var(--sp-md); background: var(--color-bg-secondary); border: 1px solid var(--color-border-primary);
-            border-radius: var(--radius-md); cursor: pointer; transition: background var(--transition);
-        }
-        .wd-result:hover { background: var(--color-border-secondary); }
-        .wd-result.selected { background: var(--color-accent); border-color: var(--color-accent); }
-        .wd-result-label { font-weight: 600; font-size: 14px; }
-        .wd-result-qid { font-size: 11px; color: var(--color-text-muted); margin-left: 6px; }
-        .wd-result.selected .wd-result-qid { color: var(--color-accent-light); }
-        .wd-result-desc { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
-        .wd-result.selected .wd-result-desc { color: var(--color-text); }
-
-        /* Two-column layout */
-        .wd-columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-xl); }
-        @media (max-width: 900px) { .wd-columns { grid-template-columns: 1fr; } }
-
-        .wd-panel {
-            background: var(--color-bg-secondary); border: 1px solid var(--color-border-primary);
-            border-radius: var(--radius-lg); padding: var(--sp-lg); min-height: 200px;
-        }
-        .wd-panel-title {
-            font-size: 13px; color: var(--color-text-muted); text-transform: uppercase;
-            letter-spacing: 0.5px; margin-bottom: var(--sp-md); display: flex;
-            align-items: center; gap: var(--sp-sm);
-        }
-        .wd-panel-title strong { color: var(--color-accent); text-transform: none; letter-spacing: 0; font-size: 14px; }
-
-        /* Left panel — JSON graf */
-        .wd-graph-output {
-            background: var(--color-bg-tertiary); border: 1px solid var(--color-border-primary);
-            border-radius: var(--radius-md); padding: var(--sp-md); font-family: var(--font-code);
-            font-size: 12px; color: var(--color-text); max-height: 70vh; overflow: auto;
-            white-space: pre-wrap; word-break: break-all;
-        }
-        .wd-graph-actions { display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-md); flex-wrap: wrap; }
-
-        /* Right panel — claims */
-        .wd-claims { display: flex; flex-direction: column; gap: 3px; max-height: 65vh; overflow-y: auto; }
-        .wd-claim {
+        .sidebar-header {
+            padding: var(--sp-md) var(--sp-lg);
+            border-bottom: 1px solid var(--color-border-primary);
             display: flex; align-items: center; gap: var(--sp-sm);
-            padding: var(--sp-sm) 10px; background: var(--color-bg-tertiary);
-            border-radius: var(--radius-sm); font-size: 13px;
         }
-        .wd-claim input[type="checkbox"] { flex-shrink: 0; accent-color: var(--color-accent); }
-        .wd-claim-prop { color: var(--color-text-muted); min-width: 140px; flex-shrink: 0; }
-        .wd-claim-arrow { color: var(--color-text-dim); }
-        .wd-claim-value { color: var(--color-text); }
-        .wd-claim-value.literal { color: var(--color-text-secondary); font-style: italic; }
-        .wd-claim-qid { font-size: 10px; color: var(--color-text-dim); margin-left: var(--sp-xs); }
+        .sidebar-header .logo { font-weight: 700; font-size: 14px; color: var(--color-accent); }
+        .sidebar-header a { color: var(--color-accent); font-size: 12px; text-decoration: none; }
+        .sidebar-header a:hover { text-decoration: underline; }
 
-        .wd-select-all { font-size: 12px; color: var(--color-accent); cursor: pointer; }
-        .wd-select-all:hover { text-decoration: underline; }
+        .sidebar-search {
+            padding: var(--sp-md) var(--sp-lg);
+            border-bottom: 1px solid var(--color-border-primary);
+            display: flex; flex-direction: column; gap: var(--sp-sm);
+        }
+        .sidebar-search input[type="text"] {
+            width: 100%; padding: 8px 10px; background: var(--color-bg-tertiary); color: var(--color-text);
+            border: 1px solid var(--color-border-primary); border-radius: var(--radius-sm); font-size: 13px;
+        }
+        .sidebar-search input:focus { outline: none; border-color: var(--color-accent); }
+        .sidebar-search .row { display: flex; gap: var(--sp-sm); }
+        .sidebar-search select {
+            flex: 1; padding: 8px 6px; background: var(--color-bg-tertiary); color: var(--color-text);
+            border: 1px solid var(--color-border-primary); border-radius: var(--radius-sm); font-size: 12px;
+        }
 
-        .wd-entity-header { margin-bottom: var(--sp-md); }
-        .wd-image { max-width: 180px; border-radius: var(--radius-md); margin-bottom: var(--sp-sm); }
-        .wd-entity-desc { font-size: 13px; color: var(--color-text-secondary); margin-bottom: var(--sp-sm); }
+        .sidebar-content { flex: 1; overflow-y: auto; padding: var(--sp-sm) 0; }
 
-        .wd-loader { color: var(--color-accent); font-size: 13px; padding: var(--sp-md) 0; }
-        .wd-error { color: var(--color-error); font-size: 13px; padding: var(--sp-sm) 0; }
-        .wd-empty { color: var(--color-text-dim); font-size: 13px; padding: var(--sp-xl) 0; text-align: center; }
+        /* Results */
+        .s-result {
+            padding: 8px var(--sp-lg); cursor: pointer; transition: background var(--transition);
+        }
+        .s-result:hover { background: var(--color-border-secondary); }
+        .s-result.selected { background: var(--color-accent); }
+        .s-result-label { font-weight: 600; font-size: 13px; }
+        .s-result-qid { font-size: 10px; color: var(--color-text-muted); margin-left: 4px; }
+        .s-result.selected .s-result-qid { color: var(--color-accent-light); }
+        .s-result-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; }
+        .s-result.selected .s-result-desc { color: var(--color-text); }
 
-        .wd-added-entities { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--sp-md); }
-        .wd-added-entity {
-            display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+        /* Entity section */
+        .entity-section {
+            padding: 0 var(--sp-lg); border-top: 1px solid var(--color-border-primary);
+        }
+        .entity-title {
+            padding: var(--sp-md) 0; font-weight: 600; font-size: 14px;
+            display: flex; align-items: center; gap: var(--sp-sm);
+        }
+        .entity-title .qid { font-weight: 400; font-size: 11px; color: var(--color-text-muted); }
+        .entity-desc { font-size: 12px; color: var(--color-text-secondary); margin-bottom: var(--sp-sm); }
+
+        .claims-actions {
+            display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-sm); flex-wrap: wrap; align-items: center;
+        }
+        .claims-actions .link { font-size: 11px; color: var(--color-accent); cursor: pointer; }
+        .claims-actions .link:hover { text-decoration: underline; }
+
+        .s-claim {
+            display: flex; align-items: center; gap: 6px;
+            padding: 5px 0; font-size: 12px;
+        }
+        .s-claim input[type="checkbox"] { flex-shrink: 0; accent-color: var(--color-accent); }
+        .s-claim-prop { color: var(--color-text-muted); min-width: 110px; flex-shrink: 0; font-size: 11px; }
+        .s-claim-arrow { color: var(--color-text-dim); font-size: 10px; }
+        .s-claim-value { color: var(--color-text); font-size: 12px; }
+        .s-claim-value.entity-link { color: var(--color-accent); cursor: pointer; }
+        .s-claim-value.entity-link:hover { text-decoration: underline; }
+        .s-claim-value.literal { color: var(--color-text-secondary); font-style: italic; }
+        .s-claim-qid { font-size: 9px; color: var(--color-text-dim); }
+
+        .sidebar-footer {
+            padding: var(--sp-md) var(--sp-lg);
+            border-top: 1px solid var(--color-border-primary);
+            display: flex; flex-wrap: wrap; gap: var(--sp-sm);
+        }
+
+        /* Graph area */
+        .graph-area {
+            flex: 1; position: relative; background: var(--color-bg-primary);
+        }
+        .graph-area svg { width: 100%; height: 100%; }
+
+        .graph-toolbar {
+            position: absolute; top: var(--sp-md); right: var(--sp-md);
+            display: flex; gap: var(--sp-sm); z-index: 10;
+        }
+
+        .graph-stats {
+            position: absolute; bottom: var(--sp-md); left: var(--sp-md);
+            font-size: 11px; color: var(--color-text-muted); z-index: 10;
+        }
+
+        .graph-empty {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            color: var(--color-text-dim); font-size: 14px; text-align: center;
+        }
+
+        /* Info panel (right) */
+        .info-panel {
+            width: 280px; min-width: 280px; background: var(--color-bg-secondary);
+            border-left: 1px solid var(--color-border-primary);
+            display: none; flex-direction: column; overflow-y: auto;
+        }
+        .info-panel.active { display: flex; }
+        .info-panel-header {
+            padding: var(--sp-md) var(--sp-lg);
+            border-bottom: 1px solid var(--color-border-primary);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .info-panel-header h3 { font-size: 14px; margin: 0; color: var(--color-accent-light); }
+        .info-panel-close {
+            background: none; border: none; color: var(--color-text-muted);
+            font-size: 18px; cursor: pointer; padding: 0;
+        }
+        .info-panel-close:hover { color: var(--color-text); }
+        .info-panel-body { padding: var(--sp-lg); font-size: 13px; }
+        .info-panel-body .desc { color: var(--color-text-secondary); margin-bottom: var(--sp-md); }
+        .info-panel-body .meta { font-size: 11px; color: var(--color-text-muted); margin-bottom: var(--sp-md); }
+        .info-panel-body .connections { margin-top: var(--sp-md); }
+        .info-panel-body .conn-title { font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; margin-bottom: var(--sp-sm); }
+        .info-panel-body .conn-item { font-size: 12px; padding: 3px 0; }
+        .info-panel-body .conn-label { color: var(--color-text-muted); }
+
+        .s-loader { color: var(--color-accent); font-size: 12px; padding: var(--sp-md) var(--sp-lg); }
+        .s-error { color: var(--color-error); font-size: 12px; padding: var(--sp-sm) var(--sp-lg); }
+
+        /* Added entities tags */
+        .added-tags { display: flex; flex-wrap: wrap; gap: 4px; padding: var(--sp-sm) var(--sp-lg); }
+        .added-tag {
+            display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px;
             background: var(--color-bg-tertiary); border: 1px solid var(--color-border-primary);
-            border-radius: var(--radius-sm); font-size: 12px; color: var(--color-text);
+            border-radius: var(--radius-sm); font-size: 11px; color: var(--color-text);
         }
-        .wd-added-entity .remove { cursor: pointer; color: var(--color-text-muted); font-size: 14px; }
-        .wd-added-entity .remove:hover { color: var(--color-error); }
-
-        .wd-claim-value.entity-link { color: var(--color-accent); cursor: pointer; }
-        .wd-claim-value.entity-link:hover { text-decoration: underline; }
+        .added-tag .remove { cursor: pointer; color: var(--color-text-muted); }
+        .added-tag .remove:hover { color: var(--color-error); }
     </style>
 </head>
 <body>
-    <div class="wd-container">
-        <div class="wd-header">
-            <span class="logo">Wikidata Explorer</span>
-            <a href="index.html">&larr; Wróć do aplikacji</a>
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo">Wiki Explorer</span>
+            <a href="index.html">&larr; Aplikacja</a>
+            <a href="wikidata.html">Klasyczny</a>
+        </div>
+        <div class="sidebar-search">
+            <input type="text" id="searchInput" placeholder="Szukaj encji..." autofocus>
+            <div class="row">
+                <select id="langSelect">
+                    <option value="en" selected>EN</option>
+                    <option value="pl">PL</option>
+                    <option value="de">DE</option>
+                    <option value="fr">FR</option>
+                    <option value="es">ES</option>
+                </select>
+                <button class="btn-primary" id="searchBtn" style="padding:8px 14px;font-size:12px;">Szukaj</button>
+            </div>
         </div>
 
-        <div class="wd-search">
-            <input type="text" id="searchInput" placeholder="Wpisz nazwę encji, np. Poland, Albert Einstein..." autofocus>
-            <select id="langSelect">
-                <option value="en" selected>English</option>
-                <option value="pl">Polski</option>
-                <option value="de">Deutsch</option>
-                <option value="fr">Français</option>
-                <option value="es">Español</option>
-            </select>
-            <button class="btn-primary" id="searchBtn">Szukaj</button>
-        </div>
+        <div id="loader" class="s-loader" style="display:none">Ładowanie...</div>
+        <div id="error" class="s-error" style="display:none"></div>
 
-        <div id="resultsSection" class="wd-results-bar" style="display:none">
+        <div class="sidebar-content">
             <div id="resultsList"></div>
-        </div>
-
-        <div id="loader" class="wd-loader" style="display:none">Ładowanie...</div>
-        <div id="error" class="wd-error" style="display:none"></div>
-
-        <div id="columnsSection" class="wd-columns" style="display:none">
-            <!-- Left: JSON do Grafu -->
-            <div class="wd-panel">
-                <div class="wd-panel-title">JSON do Grafu</div>
-                <div class="wd-graph-actions">
-                    <button class="btn-primary" id="addToGraphBtn">Dodaj do grafu</button>
-                    <button class="btn-secondary" id="openAppBtn" style="display:none">Otwórz w aplikacji</button>
-                    <button class="btn-secondary" id="copyBtn" style="display:none">Kopiuj JSON</button>
-                    <button class="btn-danger" id="clearGraphBtn" style="display:none">Wyczyść graf</button>
+            <div id="entitySection" class="entity-section" style="display:none">
+                <div id="entityTitle" class="entity-title"></div>
+                <div id="entityDesc" class="entity-desc"></div>
+                <div class="claims-actions">
+                    <button class="btn-primary" id="addBtn" style="padding:6px 12px;font-size:11px;">Dodaj do grafu</button>
+                    <span class="link" id="selectAllBtn">zaznacz encje</span>
+                    <span class="link" id="deselectAllBtn">odznacz</span>
                 </div>
-                <div id="addedEntities" class="wd-added-entities" style="display:none"></div>
-                <div id="graphOutput" class="wd-graph-output">
-                    <span class="wd-empty">Zaznacz powiązania i kliknij "Dodaj do grafu"</span>
-                </div>
-            </div>
-
-            <!-- Right: Encje (dane z API) -->
-            <div class="wd-panel">
-                <div class="wd-panel-title">
-                    Encje
-                    <span class="wd-select-all" id="selectAll">zaznacz encje</span>
-                    <span class="wd-select-all" id="deselectAll">odznacz wszystko</span>
-                </div>
-                <div id="entityHeader" class="wd-entity-header"></div>
-                <div id="claimsList" class="wd-claims"></div>
+                <div id="claimsList"></div>
             </div>
         </div>
+
+        <div id="addedTags" class="added-tags"></div>
+
+        <div class="sidebar-footer">
+            <button class="btn-secondary" id="openAppBtn" style="display:none;padding:6px 12px;font-size:11px;">Otwórz w aplikacji</button>
+            <button class="btn-secondary" id="copyBtn" style="display:none;padding:6px 12px;font-size:11px;">Kopiuj JSON</button>
+            <button class="btn-danger" id="clearBtn" style="display:none;padding:6px 12px;font-size:11px;">Wyczyść</button>
+        </div>
+    </div>
+
+    <!-- GRAPH AREA -->
+    <div class="graph-area">
+        <svg id="graphSvg"></svg>
+        <div class="graph-toolbar">
+            <button class="btn-secondary" id="resetZoomBtn" style="padding:6px 10px;font-size:11px;">Reset</button>
+        </div>
+        <div id="graphStats" class="graph-stats"></div>
+        <div id="graphEmpty" class="graph-empty">Wyszukaj encję i dodaj powiązania do grafu</div>
+    </div>
+
+    <!-- INFO PANEL (RIGHT) -->
+    <div class="info-panel" id="infoPanel">
+        <div class="info-panel-header">
+            <h3 id="infoTitle"></h3>
+            <button class="info-panel-close" id="infoClose">&times;</button>
+        </div>
+        <div class="info-panel-body" id="infoBody"></div>
     </div>
 
     <script src="js/wikidata.js"></script>
     <script>
     (() => {
         const $ = id => document.getElementById(id);
+        const esc = s => { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
 
         let currentEntity = null;
         let claims = [];
         let propertyLabels = {};
         let entityLabels = {};
         let graphState = { title: "", categories: {}, nodes: [], links: [] };
-        let exploredEntities = []; // [{id, label}]
+        let exploredEntities = [];
 
-        function getLang() { return $("langSelect").value; }
+        const getLang = () => $("langSelect").value;
 
-        // Search
+        // --- Search ---
         $("searchBtn").addEventListener("click", doSearch);
         $("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
 
         async function doSearch() {
             const q = $("searchInput").value.trim();
             if (!q) return;
-            const lang = getLang();
-            showLoader(); hideError();
+            showLoader(); hideError(); $("entitySection").style.display = "none";
             try {
-                const results = await Wikidata.search(q, lang);
-                if (!results.length) { showError("Brak wyników. Spróbuj innej nazwy."); hideSection("resultsSection"); return; }
-                renderResults(results);
-            } catch (e) { showError("Błąd połączenia z Wikidata."); }
+                const results = await Wikidata.search(q, getLang());
+                if (!results.length) { showError("Brak wyników."); $("resultsList").innerHTML = ""; return; }
+                $("resultsList").innerHTML = results.map(r => `
+                    <div class="s-result" data-qid="${r.id}">
+                        <span class="s-result-label">${esc(r.label)}</span>
+                        <span class="s-result-qid">${r.id}</span>
+                        <div class="s-result-desc">${esc(r.description)}</div>
+                    </div>
+                `).join("");
+                $("resultsList").querySelectorAll(".s-result").forEach(el => {
+                    el.addEventListener("click", () => selectEntity(el.dataset.qid));
+                });
+            } catch (e) { showError("Błąd połączenia."); }
             finally { hideLoader(); }
-        }
-
-        function renderResults(results) {
-            const el = $("resultsList");
-            el.innerHTML = results.map(r => `
-                <div class="wd-result" data-qid="${r.id}">
-                    <span class="wd-result-label">${esc(r.label)}</span>
-                    <span class="wd-result-qid">${r.id}</span>
-                    <div class="wd-result-desc">${esc(r.description)}</div>
-                </div>
-            `).join("");
-            showSection("resultsSection");
-            el.querySelectorAll(".wd-result").forEach(el => {
-                el.addEventListener("click", () => selectEntity(el.dataset.qid));
-            });
         }
 
         async function selectEntity(qid) {
             const lang = getLang();
-            $("resultsList").querySelectorAll(".wd-result").forEach(el => {
+            $("resultsList").querySelectorAll(".s-result").forEach(el => {
                 el.classList.toggle("selected", el.dataset.qid === qid);
             });
             showLoader(); hideError();
-
             try {
                 const entity = await Wikidata.getEntity(qid, lang);
-                if (!entity) { showError("Nie udało się pobrać encji."); return; }
+                if (!entity) { showError("Nie znaleziono encji."); return; }
                 currentEntity = entity;
                 claims = Wikidata.extractClaims(entity);
 
@@ -227,61 +279,46 @@
                     Wikidata.resolvePropertyLabels(pids, lang),
                     Wikidata.resolveEntityLabels(qids, lang)
                 ]);
-
                 for (const c of claims) {
                     if (c.type === "entity") c.targetLabel = entityLabels[c.targetId]?.label || c.targetId;
                 }
-
-                renderEntity(entity, lang);
-                showSection("columnsSection");
-            } catch (e) { showError("Błąd pobierania danych encji."); }
+                renderEntityPanel(entity, lang);
+            } catch (e) { showError("Błąd pobierania."); }
             finally { hideLoader(); }
         }
 
-        function renderEntity(entity, lang) {
-            const imgClaim = claims.find(c => c.pid === "P18" && c.type === "media");
-            const imgHtml = imgClaim
-                ? `<img class="wd-image" src="${Wikidata.getImageUrl(imgClaim.value)}" alt="">`
-                : "";
+        function renderEntityPanel(entity, lang) {
+            $("entityTitle").innerHTML = `${esc(Wikidata.getLabel(entity, lang))} <span class="qid">${entity.id}</span>`;
             const desc = Wikidata.getDescription(entity, lang);
-            $("entityHeader").innerHTML = `
-                ${imgHtml}
-                <div style="font-weight:600;font-size:15px;margin-bottom:4px;">${esc(Wikidata.getLabel(entity, lang))} <span style="color:#888;font-weight:400;font-size:12px;">${entity.id}</span></div>
-                ${desc ? `<div class="wd-entity-desc">${esc(desc)}</div>` : ""}
-            `;
+            $("entityDesc").textContent = desc || "";
 
             $("claimsList").innerHTML = claims.map((c, i) => {
                 const propLabel = propertyLabels[c.pid] || c.pid;
                 const isEntity = c.type === "entity";
                 const valueText = isEntity ? c.targetLabel : c.value;
-                const qidBadge = isEntity ? `<span class="wd-claim-qid">${c.targetId}</span>` : "";
                 const valueClass = isEntity ? " entity-link" : " literal";
                 const clickAttr = isEntity ? ` data-drilldown="${c.targetId}"` : "";
+                const qidBadge = isEntity ? ` <span class="s-claim-qid">${c.targetId}</span>` : "";
                 return `
-                    <label class="wd-claim">
+                    <div class="s-claim">
                         <input type="checkbox" data-index="${i}" ${isEntity ? "checked" : ""}>
-                        <span class="wd-claim-prop">${esc(propLabel)}</span>
-                        <span class="wd-claim-arrow">→</span>
-                        <span class="wd-claim-value${valueClass}"${clickAttr}>${esc(valueText)}</span>
-                        ${qidBadge}
-                    </label>
+                        <span class="s-claim-prop">${esc(propLabel)}</span>
+                        <span class="s-claim-arrow">→</span>
+                        <span class="s-claim-value${valueClass}"${clickAttr}>${esc(valueText)}</span>${qidBadge}
+                    </div>
                 `;
             }).join("");
 
-            // Drill-down click handlers
             $("claimsList").querySelectorAll("[data-drilldown]").forEach(el => {
-                el.addEventListener("click", e => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    selectEntity(el.dataset.drilldown);
-                });
+                el.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); selectEntity(el.dataset.drilldown); });
             });
+
+            $("entitySection").style.display = "block";
         }
 
         // Select/deselect
-        $("selectAll").addEventListener("click", () => toggleAll(true, true));
-        $("deselectAll").addEventListener("click", () => toggleAll(false));
-
+        $("selectAllBtn").addEventListener("click", () => toggleAll(true, true));
+        $("deselectAllBtn").addEventListener("click", () => toggleAll(false));
         function toggleAll(checked, onlyEntities = false) {
             $("claimsList").querySelectorAll('input[type="checkbox"]').forEach(cb => {
                 const idx = +cb.dataset.index;
@@ -290,15 +327,15 @@
             });
         }
 
-        // Add to graph (accumulative)
-        $("addToGraphBtn").addEventListener("click", addToGraph);
+        // --- Add to graph ---
+        $("addBtn").addEventListener("click", addToGraph);
 
         function addToGraph() {
             const selected = [];
             $("claimsList").querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
                 selected.push(claims[+cb.dataset.index]);
             });
-            if (!selected.length) { showError("Zaznacz przynajmniej jedno powiązanie."); return; }
+            if (!selected.length) { showError("Zaznacz powiązania."); return; }
             hideError();
 
             const lang = getLang();
@@ -309,79 +346,270 @@
                 exploredEntities.push({ id: currentEntity.id, label });
             }
 
-            updateGraphUI();
+            renderGraph();
+            updateUI();
         }
 
-        function updateGraphUI() {
-            const json = JSON.stringify(graphState, null, 2);
-            $("graphOutput").textContent = json;
-            $("openAppBtn").style.display = "inline-block";
-            $("copyBtn").style.display = "inline-block";
-            $("clearGraphBtn").style.display = "inline-block";
+        function updateUI() {
+            const hasData = graphState.nodes.length > 0;
+            $("openAppBtn").style.display = hasData ? "inline-block" : "none";
+            $("copyBtn").style.display = hasData ? "inline-block" : "none";
+            $("clearBtn").style.display = hasData ? "inline-block" : "none";
+            $("graphEmpty").style.display = hasData ? "none" : "block";
+            $("graphStats").textContent = hasData ? `${graphState.nodes.length} węzłów, ${graphState.links.length} relacji` : "";
 
-            renderAddedEntities();
-
-            $("openAppBtn").onclick = () => {
-                try {
-                    const compressed = pako.deflate(new TextEncoder().encode(JSON.stringify(graphState)));
-                    const base64 = btoa(String.fromCharCode(...compressed));
-                    window.open("index.html#" + base64, "_blank");
-                } catch (e) { showError("Błąd kompresji danych."); }
-            };
-
-            $("copyBtn").onclick = () => {
-                navigator.clipboard.writeText(json).then(() => {
-                    $("copyBtn").textContent = "Skopiowano!";
-                    setTimeout(() => $("copyBtn").textContent = "Kopiuj JSON", 1500);
-                });
-            };
-        }
-
-        function renderAddedEntities() {
-            const el = $("addedEntities");
-            if (!exploredEntities.length) { el.style.display = "none"; return; }
-            el.style.display = "flex";
-            el.innerHTML = exploredEntities.map(e =>
-                `<span class="wd-added-entity">${esc(e.label)} <span class="wd-claim-qid">${e.id}</span><span class="remove" data-remove="${e.id}">&times;</span></span>`
+            // Added tags
+            $("addedTags").innerHTML = exploredEntities.map(e =>
+                `<span class="added-tag">${esc(e.label)} <span class="s-claim-qid">${e.id}</span> <span class="remove" data-remove="${e.id}">&times;</span></span>`
             ).join("");
-            el.querySelectorAll("[data-remove]").forEach(btn => {
+            $("addedTags").querySelectorAll("[data-remove]").forEach(btn => {
                 btn.addEventListener("click", () => removeEntity(btn.dataset.remove));
             });
         }
 
-        function removeEntity(qid) {
-            graphState.nodes = graphState.nodes.filter(n => n.id !== qid);
-            graphState.links = graphState.links.filter(l => l.source !== qid && l.target !== qid);
-            // Remove orphan nodes (no links)
+        function removeOrphans() {
+            if (!graphState.links.length) { graphState.nodes = []; return; }
             const linkedIds = new Set();
-            graphState.links.forEach(l => { linkedIds.add(l.source); linkedIds.add(l.target); });
+            graphState.links.forEach(l => { linkedIds.add(l.source.id || l.source); linkedIds.add(l.target.id || l.target); });
             graphState.nodes = graphState.nodes.filter(n => linkedIds.has(n.id));
-            exploredEntities = exploredEntities.filter(e => e.id !== qid);
-            if (!graphState.nodes.length) { clearGraph(); return; }
-            updateGraphUI();
         }
 
-        // Clear
-        $("clearGraphBtn").addEventListener("click", clearGraph);
+        function removeNode(qid) {
+            graphState.nodes = graphState.nodes.filter(n => n.id !== qid);
+            graphState.links = graphState.links.filter(l => {
+                const s = l.source.id || l.source, t = l.target.id || l.target;
+                return s !== qid && t !== qid;
+            });
+            removeOrphans();
+            exploredEntities = exploredEntities.filter(e => e.id !== qid);
+            if (!graphState.nodes.length) { clearGraph(); return; }
+            renderGraph(); updateUI();
+        }
 
+        function removeSubgraph(qid) {
+            const toRemove = new Set([qid]);
+            let changed = true;
+            while (changed) {
+                changed = false;
+                for (const node of graphState.nodes) {
+                    if (toRemove.has(node.id)) continue;
+                    const myLinks = graphState.links.filter(l => {
+                        const s = l.source.id || l.source, t = l.target.id || l.target;
+                        return s === node.id || t === node.id;
+                    });
+                    if (!myLinks.length) continue;
+                    const allNeighborsRemoved = myLinks.every(l => {
+                        const s = l.source.id || l.source, t = l.target.id || l.target;
+                        const other = s === node.id ? t : s;
+                        return toRemove.has(other);
+                    });
+                    if (allNeighborsRemoved) { toRemove.add(node.id); changed = true; }
+                }
+            }
+            graphState.nodes = graphState.nodes.filter(n => !toRemove.has(n.id));
+            graphState.links = graphState.links.filter(l => {
+                const s = l.source.id || l.source, t = l.target.id || l.target;
+                return !toRemove.has(s) && !toRemove.has(t);
+            });
+            exploredEntities = exploredEntities.filter(e => !toRemove.has(e.id));
+            if (!graphState.nodes.length) { clearGraph(); return; }
+            renderGraph(); updateUI();
+        }
+
+        function refreshEntity(qid) {
+            removeSubgraph(qid);
+            selectEntity(qid);
+        }
+
+        function removeEntity(qid) { removeNode(qid); }
+
+        // Clear
+        $("clearBtn").addEventListener("click", clearGraph);
         function clearGraph() {
             graphState = { title: "", categories: {}, nodes: [], links: [] };
             exploredEntities = [];
-            $("graphOutput").innerHTML = '<span class="wd-empty">Zaznacz powiązania i kliknij "Dodaj do grafu"</span>';
-            $("openAppBtn").style.display = "none";
-            $("copyBtn").style.display = "none";
-            $("clearGraphBtn").style.display = "none";
-            $("addedEntities").style.display = "none";
+            renderGraph();
+            updateUI();
         }
 
-        // Helpers
-        function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+        // Export
+        $("openAppBtn").addEventListener("click", () => {
+            try {
+                const clean = cleanGraphState();
+                const compressed = pako.deflate(new TextEncoder().encode(JSON.stringify(clean)));
+                const base64 = btoa(String.fromCharCode(...compressed));
+                window.open("index.html#" + base64, "_blank");
+            } catch (e) { showError("Błąd kompresji."); }
+        });
+
+        $("copyBtn").addEventListener("click", () => {
+            const clean = cleanGraphState();
+            navigator.clipboard.writeText(JSON.stringify(clean, null, 2)).then(() => {
+                $("copyBtn").textContent = "Skopiowano!";
+                setTimeout(() => $("copyBtn").textContent = "Kopiuj JSON", 1500);
+            });
+        });
+
+        function cleanGraphState() {
+            return {
+                title: graphState.title,
+                categories: graphState.categories,
+                nodes: graphState.nodes,
+                links: graphState.links.map(l => ({
+                    source: l.source.id || l.source,
+                    target: l.target.id || l.target,
+                    label: l.label
+                }))
+            };
+        }
+
+        // --- D3 Graph Renderer ---
+        const svg = d3.select("#graphSvg");
+        const container = svg.append("g");
+        let simulation = null;
+        let zoom = d3.zoom().on("zoom", e => container.attr("transform", e.transform));
+        svg.call(zoom);
+
+        $("resetZoomBtn").addEventListener("click", () => {
+            svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity);
+        });
+
+        function renderGraph() {
+            container.selectAll("*").remove();
+            if (!graphState.nodes.length) return;
+
+            const width = $("graphSvg").parentElement.clientWidth;
+            const height = $("graphSvg").parentElement.clientHeight;
+
+            // Defs for arrows
+            container.append("defs").selectAll("marker")
+                .data(["arrow"])
+                .join("marker")
+                .attr("id", "arrow")
+                .attr("viewBox", "0 -5 10 10")
+                .attr("refX", 20)
+                .attr("refY", 0)
+                .attr("markerWidth", 6)
+                .attr("markerHeight", 6)
+                .attr("orient", "auto")
+                .append("path")
+                .attr("d", "M0,-5L10,0L0,5")
+                .attr("fill", "#555");
+
+            // Deep copy nodes/links for D3 (force mutates them)
+            const nodes = graphState.nodes.map(n => ({ ...n }));
+            const links = graphState.links.map(l => ({
+                source: l.source.id || l.source,
+                target: l.target.id || l.target,
+                label: l.label
+            }));
+
+            // Update graphState references
+            graphState.nodes = nodes;
+            graphState.links = links;
+
+            const linkG = container.append("g").selectAll("g")
+                .data(links).join("g");
+
+            const line = linkG.append("line")
+                .attr("stroke", "#444")
+                .attr("stroke-width", 1.5)
+                .attr("marker-end", "url(#arrow)");
+
+            const linkLabel = linkG.append("text")
+                .text(d => d.label)
+                .attr("fill", "#777")
+                .attr("font-size", 9)
+                .attr("text-anchor", "middle");
+
+            const nodeG = container.append("g").selectAll("g")
+                .data(nodes).join("g")
+                .attr("cursor", "pointer")
+                .call(d3.drag()
+                    .on("start", (e, d) => { if (!e.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+                    .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
+                    .on("end", (e, d) => { if (!e.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; })
+                );
+
+            const catColors = {};
+            for (const [k, v] of Object.entries(graphState.categories)) catColors[k] = v.color;
+
+            nodeG.append("circle")
+                .attr("r", d => 6 + (d.salience || 0.5) * 10)
+                .attr("fill", d => catColors[d.category] || "#888")
+                .attr("stroke", "#222")
+                .attr("stroke-width", 1);
+
+            nodeG.append("text")
+                .text(d => d.label)
+                .attr("dy", d => -(10 + (d.salience || 0.5) * 10))
+                .attr("text-anchor", "middle")
+                .attr("fill", "#ccc")
+                .attr("font-size", 11);
+
+            nodeG.on("click", (e, d) => {
+                e.stopPropagation();
+                showInfoPanel(d);
+            });
+
+            svg.on("click", () => closeInfoPanel());
+
+            simulation = d3.forceSimulation(nodes)
+                .force("link", d3.forceLink(links).id(d => d.id).distance(120))
+                .force("charge", d3.forceManyBody().strength(-300))
+                .force("center", d3.forceCenter(width / 2, height / 2))
+                .force("collision", d3.forceCollide().radius(30))
+                .on("tick", () => {
+                    line.attr("x1", d => d.source.x).attr("y1", d => d.source.y)
+                        .attr("x2", d => d.target.x).attr("y2", d => d.target.y);
+                    linkLabel.attr("x", d => (d.source.x + d.target.x) / 2)
+                        .attr("y", d => (d.source.y + d.target.y) / 2);
+                    nodeG.attr("transform", d => `translate(${d.x},${d.y})`);
+                });
+        }
+
+        // --- Info Panel ---
+        function showInfoPanel(node) {
+            $("infoTitle").textContent = node.label;
+            const connections = graphState.links.filter(l =>
+                (l.source.id || l.source) === node.id || (l.target.id || l.target) === node.id
+            );
+            const connHtml = connections.map(l => {
+                const src = l.source.id || l.source;
+                const tgt = l.target.id || l.target;
+                const other = src === node.id ? tgt : src;
+                const otherNode = graphState.nodes.find(n => n.id === other);
+                const dir = src === node.id ? "→" : "←";
+                return `<div class="conn-item"><span class="conn-label">${esc(l.label)}</span> ${dir} ${esc(otherNode?.label || other)}</div>`;
+            }).join("");
+
+            $("infoBody").innerHTML = `
+                ${node.description ? `<div class="desc">${esc(node.description)}</div>` : ""}
+                <div class="meta">${node.wikidataId || node.id} · salience: ${node.salience || "—"} · ${node.category}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--sp-md);">
+                    <button class="btn-primary" style="padding:6px 12px;font-size:11px;" onclick="document.dispatchEvent(new CustomEvent('explore-node', {detail:'${node.wikidataId || node.id}'}))">Eksploruj</button>
+                    <button class="btn-secondary" style="padding:6px 12px;font-size:11px;" onclick="document.dispatchEvent(new CustomEvent('refresh-node', {detail:'${node.wikidataId || node.id}'}))">Odśwież</button>
+                    <button class="btn-danger" style="padding:6px 12px;font-size:11px;" onclick="document.dispatchEvent(new CustomEvent('remove-node', {detail:'${node.id}'}))">Usuń węzeł</button>
+                    <button class="btn-danger" style="padding:6px 12px;font-size:11px;" onclick="document.dispatchEvent(new CustomEvent('remove-subgraph', {detail:'${node.id}'}))">Usuń subgraf</button>
+                </div>
+                ${connections.length ? `<div class="connections"><div class="conn-title">Połączenia (${connections.length})</div>${connHtml}</div>` : ""}
+            `;
+            $("infoPanel").classList.add("active");
+        }
+
+        document.addEventListener("explore-node", e => selectEntity(e.detail));
+        document.addEventListener("remove-node", e => { removeNode(e.detail); closeInfoPanel(); });
+        document.addEventListener("remove-subgraph", e => { removeSubgraph(e.detail); closeInfoPanel(); });
+        document.addEventListener("refresh-node", e => { closeInfoPanel(); refreshEntity(e.detail); });
+
+        $("infoClose").addEventListener("click", closeInfoPanel);
+        function closeInfoPanel() { $("infoPanel").classList.remove("active"); }
+
+        // --- Helpers ---
         function showLoader() { $("loader").style.display = "block"; }
         function hideLoader() { $("loader").style.display = "none"; }
         function showError(msg) { $("error").textContent = msg; $("error").style.display = "block"; }
         function hideError() { $("error").style.display = "none"; }
-        function showSection(id) { $(id).style.display = id === "columnsSection" ? "grid" : "flex"; }
-        function hideSection(id) { $(id).style.display = "none"; }
     })();
     </script>
 </body>
