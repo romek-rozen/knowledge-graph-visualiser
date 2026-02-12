@@ -157,5 +157,67 @@ const Wikidata = (() => {
         };
     }
 
-    return { search, getEntity, getLabel, getDescription, extractClaims, resolvePropertyLabels, resolveEntityLabels, getImageUrl, buildGraph };
+    function mergeIntoGraph(graphState, entity, selectedClaims, propertyLabels, entityLabels, lang = "en") {
+        const entityId = entity.id;
+        const entityLabel = getLabel(entity, lang);
+        const entityDesc = getDescription(entity, lang);
+
+        const nodeIds = new Set(graphState.nodes.map(n => n.id));
+        const linkKeys = new Set(graphState.links.map(l => `${l.source}|${l.target}|${l.label}`));
+
+        if (!nodeIds.has(entityId)) {
+            graphState.nodes.push({
+                id: entityId,
+                label: entityLabel,
+                category: "explored",
+                description: entityDesc,
+                salience: 1.0,
+                wikidataId: entityId
+            });
+            nodeIds.add(entityId);
+        }
+
+        if (!graphState.categories.explored) {
+            graphState.categories.explored = { label: "Eksplorowane", color: "#667eea" };
+        }
+        if (!graphState.categories.entity) {
+            graphState.categories.entity = { label: "Powiązane", color: "#00b894" };
+        }
+
+        for (const claim of selectedClaims) {
+            if (claim.type !== "entity") continue;
+            const tid = claim.targetId;
+
+            if (!nodeIds.has(tid)) {
+                const info = entityLabels[tid] || {};
+                graphState.nodes.push({
+                    id: tid,
+                    label: info.label || tid,
+                    category: "entity",
+                    description: info.description || "",
+                    salience: 0.7,
+                    wikidataId: tid
+                });
+                nodeIds.add(tid);
+            }
+
+            const linkKey = `${entityId}|${tid}|${propertyLabels[claim.pid] || claim.pid}`;
+            if (!linkKeys.has(linkKey)) {
+                graphState.links.push({
+                    source: entityId,
+                    target: tid,
+                    label: propertyLabels[claim.pid] || claim.pid
+                });
+                linkKeys.add(linkKey);
+            }
+        }
+
+        if (!graphState.title) {
+            graphState.title = entityLabel;
+        }
+
+        return graphState;
+    }
+
+    return { search, getEntity, getLabel, getDescription, extractClaims, resolvePropertyLabels, resolveEntityLabels, getImageUrl, buildGraph, mergeIntoGraph };
 })();

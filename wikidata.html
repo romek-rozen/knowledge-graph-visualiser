@@ -93,6 +93,18 @@
         .wd-loader { color: var(--color-accent); font-size: 13px; padding: var(--sp-md) 0; }
         .wd-error { color: var(--color-error); font-size: 13px; padding: var(--sp-sm) 0; }
         .wd-empty { color: var(--color-text-dim); font-size: 13px; padding: var(--sp-xl) 0; text-align: center; }
+
+        .wd-added-entities { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--sp-md); }
+        .wd-added-entity {
+            display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+            background: var(--color-bg-tertiary); border: 1px solid var(--color-border-primary);
+            border-radius: var(--radius-sm); font-size: 12px; color: var(--color-text);
+        }
+        .wd-added-entity .remove { cursor: pointer; color: var(--color-text-muted); font-size: 14px; }
+        .wd-added-entity .remove:hover { color: var(--color-error); }
+
+        .wd-claim-value.entity-link { color: var(--color-accent); cursor: pointer; }
+        .wd-claim-value.entity-link:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -126,12 +138,14 @@
             <div class="wd-panel">
                 <div class="wd-panel-title">JSON do Grafu</div>
                 <div class="wd-graph-actions">
-                    <button class="btn-primary" id="generateBtn">Generuj graf</button>
+                    <button class="btn-primary" id="addToGraphBtn">Dodaj do grafu</button>
                     <button class="btn-secondary" id="openAppBtn" style="display:none">Otwórz w aplikacji</button>
                     <button class="btn-secondary" id="copyBtn" style="display:none">Kopiuj JSON</button>
+                    <button class="btn-danger" id="clearGraphBtn" style="display:none">Wyczyść graf</button>
                 </div>
+                <div id="addedEntities" class="wd-added-entities" style="display:none"></div>
                 <div id="graphOutput" class="wd-graph-output">
-                    <span class="wd-empty">Zaznacz powiązania i kliknij "Generuj graf"</span>
+                    <span class="wd-empty">Zaznacz powiązania i kliknij "Dodaj do grafu"</span>
                 </div>
             </div>
 
@@ -157,6 +171,8 @@
         let claims = [];
         let propertyLabels = {};
         let entityLabels = {};
+        let graphState = { title: "", categories: {}, nodes: [], links: [] };
+        let exploredEntities = []; // [{id, label}]
 
         function getLang() { return $("langSelect").value; }
 
@@ -168,7 +184,7 @@
             const q = $("searchInput").value.trim();
             if (!q) return;
             const lang = getLang();
-            showLoader(); hideError(); hideSection("columnsSection");
+            showLoader(); hideError();
             try {
                 const results = await Wikidata.search(q, lang);
                 if (!results.length) { showError("Brak wyników. Spróbuj innej nazwy."); hideSection("resultsSection"); return; }
@@ -198,7 +214,6 @@
                 el.classList.toggle("selected", el.dataset.qid === qid);
             });
             showLoader(); hideError();
-            resetGraphOutput();
 
             try {
                 const entity = await Wikidata.getEntity(qid, lang);
@@ -224,7 +239,6 @@
         }
 
         function renderEntity(entity, lang) {
-            // Header with image + desc
             const imgClaim = claims.find(c => c.pid === "P18" && c.type === "media");
             const imgHtml = imgClaim
                 ? `<img class="wd-image" src="${Wikidata.getImageUrl(imgClaim.value)}" alt="">`
@@ -236,23 +250,32 @@
                 ${desc ? `<div class="wd-entity-desc">${esc(desc)}</div>` : ""}
             `;
 
-            // Claims
             $("claimsList").innerHTML = claims.map((c, i) => {
                 const propLabel = propertyLabels[c.pid] || c.pid;
                 const isEntity = c.type === "entity";
                 const valueText = isEntity ? c.targetLabel : c.value;
                 const qidBadge = isEntity ? `<span class="wd-claim-qid">${c.targetId}</span>` : "";
-                const litClass = isEntity ? "" : " literal";
+                const valueClass = isEntity ? " entity-link" : " literal";
+                const clickAttr = isEntity ? ` data-drilldown="${c.targetId}"` : "";
                 return `
                     <label class="wd-claim">
                         <input type="checkbox" data-index="${i}" ${isEntity ? "checked" : ""}>
                         <span class="wd-claim-prop">${esc(propLabel)}</span>
                         <span class="wd-claim-arrow">→</span>
-                        <span class="wd-claim-value${litClass}">${esc(valueText)}</span>
+                        <span class="wd-claim-value${valueClass}"${clickAttr}>${esc(valueText)}</span>
                         ${qidBadge}
                     </label>
                 `;
             }).join("");
+
+            // Drill-down click handlers
+            $("claimsList").querySelectorAll("[data-drilldown]").forEach(el => {
+                el.addEventListener("click", e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selectEntity(el.dataset.drilldown);
+                });
+            });
         }
 
         // Select/deselect
@@ -267,10 +290,10 @@
             });
         }
 
-        // Generate
-        $("generateBtn").addEventListener("click", generateGraph);
+        // Add to graph (accumulative)
+        $("addToGraphBtn").addEventListener("click", addToGraph);
 
-        function generateGraph() {
+        function addToGraph() {
             const selected = [];
             $("claimsList").querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
                 selected.push(claims[+cb.dataset.index]);
@@ -279,15 +302,28 @@
             hideError();
 
             const lang = getLang();
-            const graph = Wikidata.buildGraph(currentEntity, selected, propertyLabels, entityLabels, lang);
-            const json = JSON.stringify(graph, null, 2);
+            Wikidata.mergeIntoGraph(graphState, currentEntity, selected, propertyLabels, entityLabels, lang);
+
+            const label = Wikidata.getLabel(currentEntity, lang);
+            if (!exploredEntities.find(e => e.id === currentEntity.id)) {
+                exploredEntities.push({ id: currentEntity.id, label });
+            }
+
+            updateGraphUI();
+        }
+
+        function updateGraphUI() {
+            const json = JSON.stringify(graphState, null, 2);
             $("graphOutput").textContent = json;
             $("openAppBtn").style.display = "inline-block";
             $("copyBtn").style.display = "inline-block";
+            $("clearGraphBtn").style.display = "inline-block";
+
+            renderAddedEntities();
 
             $("openAppBtn").onclick = () => {
                 try {
-                    const compressed = pako.deflate(new TextEncoder().encode(JSON.stringify(graph)));
+                    const compressed = pako.deflate(new TextEncoder().encode(JSON.stringify(graphState)));
                     const base64 = btoa(String.fromCharCode(...compressed));
                     window.open("index.html#" + base64, "_blank");
                 } catch (e) { showError("Błąd kompresji danych."); }
@@ -301,10 +337,41 @@
             };
         }
 
-        function resetGraphOutput() {
-            $("graphOutput").innerHTML = '<span class="wd-empty">Zaznacz powiązania i kliknij "Generuj graf"</span>';
+        function renderAddedEntities() {
+            const el = $("addedEntities");
+            if (!exploredEntities.length) { el.style.display = "none"; return; }
+            el.style.display = "flex";
+            el.innerHTML = exploredEntities.map(e =>
+                `<span class="wd-added-entity">${esc(e.label)} <span class="wd-claim-qid">${e.id}</span><span class="remove" data-remove="${e.id}">&times;</span></span>`
+            ).join("");
+            el.querySelectorAll("[data-remove]").forEach(btn => {
+                btn.addEventListener("click", () => removeEntity(btn.dataset.remove));
+            });
+        }
+
+        function removeEntity(qid) {
+            graphState.nodes = graphState.nodes.filter(n => n.id !== qid);
+            graphState.links = graphState.links.filter(l => l.source !== qid && l.target !== qid);
+            // Remove orphan nodes (no links)
+            const linkedIds = new Set();
+            graphState.links.forEach(l => { linkedIds.add(l.source); linkedIds.add(l.target); });
+            graphState.nodes = graphState.nodes.filter(n => linkedIds.has(n.id));
+            exploredEntities = exploredEntities.filter(e => e.id !== qid);
+            if (!graphState.nodes.length) { clearGraph(); return; }
+            updateGraphUI();
+        }
+
+        // Clear
+        $("clearGraphBtn").addEventListener("click", clearGraph);
+
+        function clearGraph() {
+            graphState = { title: "", categories: {}, nodes: [], links: [] };
+            exploredEntities = [];
+            $("graphOutput").innerHTML = '<span class="wd-empty">Zaznacz powiązania i kliknij "Dodaj do grafu"</span>';
             $("openAppBtn").style.display = "none";
             $("copyBtn").style.display = "none";
+            $("clearGraphBtn").style.display = "none";
+            $("addedEntities").style.display = "none";
         }
 
         // Helpers
