@@ -75,16 +75,16 @@ const GraphRenderer = (() => {
         svg.append("defs").append("marker")
             .attr("id", "arrow")
             .attr("viewBox", "0 -5 10 10")
-            .attr("refX", 25).attr("refY", 0)
+            .attr("refX", 10).attr("refY", 0)
             .attr("markerWidth", 6).attr("markerHeight", 6)
             .attr("orient", "auto")
-            .append("path").attr("d", "M0,-5L10,0L0,5").attr("fill", "#999");
+            .append("path").attr("d", "M0,-5L10,0L0,5").attr("fill", "#aaa");
 
         // Links
         const link = g.append("g").selectAll("line")
             .data(links).enter().append("line")
             .attr("class", "link")
-            .attr("stroke", "#999")
+            .attr("stroke", "#666")
             .attr("stroke-width", 2)
             .attr("marker-end", "url(#arrow)");
 
@@ -100,7 +100,7 @@ const GraphRenderer = (() => {
             .attr("class", "node")
             .attr("r", d => nodeSize(d, links))
             .attr("fill", d => (categories[d.category] || {}).color || "#999")
-            .attr("stroke", "#fff").attr("stroke-width", 2.5)
+            .attr("stroke", "rgba(255,255,255,0.25)").attr("stroke-width", 1.5)
             .call(d3.drag()
                 .on("start", (e, d) => { if (!e.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
                 .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
@@ -142,7 +142,16 @@ const GraphRenderer = (() => {
             .force("collision", d3.forceCollide().radius(d => nodeSize(d, links) + 5))
             .on("tick", () => {
                 link.attr("x1", d => d.source.x).attr("y1", d => d.source.y)
-                    .attr("x2", d => d.target.x).attr("y2", d => d.target.y);
+                    .attr("x2", d => {
+                        const dx = d.target.x - d.source.x, dy = d.target.y - d.source.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                        return d.target.x - (dx / dist) * nodeSize(d.target, links);
+                    })
+                    .attr("y2", d => {
+                        const dx = d.target.x - d.source.x, dy = d.target.y - d.source.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                        return d.target.y - (dy / dist) * nodeSize(d.target, links);
+                    });
                 linkLabel.attr("x", d => (d.source.x + d.target.x) / 2)
                          .attr("y", d => (d.source.y + d.target.y) / 2);
                 node.attr("cx", d => d.x).attr("cy", d => d.y);
