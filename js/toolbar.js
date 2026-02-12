@@ -27,56 +27,32 @@ const Toolbar = (() => {
         e.target.value = "";
     }
 
-    const PROMPT_TEXT = `Na podstawie poniższej treści stwórz graf wiedzy. Postępuj według tych kroków:
-
-**Krok 1 — Ekstrakcja encji**
-Przeczytaj treść i zidentyfikuj wszystkie encje: osoby, organizacje, miejsca, produkty, koncepty, procesy, metryki, wydarzenia. Dla każdej encji określ jej typ.
-
-**Krok 2 — Centralna encja**
-Określ, która encja jest głównym tematem treści. To ta, bez której reszta nie ma sensu. Wszystkie inne encje powinny się do niej odnosić.
-
-**Krok 3 — Hierarchia ważności**
-Sklasyfikuj encje:
-- Primary (salience 0.8–1.0) — centralna encja i kluczowe koncepty
-- Secondary (salience 0.5–0.7) — istotne encje wspierające temat
-- Supporting (salience 0.2–0.4) — kontekst, tło, encje poboczne
-
-**Krok 4 — Relacje**
-Dla każdej pary powiązanych encji określ relację (np. "jest częścią", "należy do", "używa", "jest typem", "wpływa na").
-
-**Krok 5 — Wygeneruj JSON**
-
-Zwróć wynik TYLKO jako czysty JSON (bez markdown, bez komentarzy) w tym formacie:
-
-{
-  "title": "Tytuł grafu",
-  "categories": {
-    "category_key": { "label": "Nazwa kategorii", "color": "#hex" }
-  },
-  "nodes": [
-    {
-      "id": "unikalny_id",
-      "label": "Nazwa wyświetlana",
-      "category": "category_key",
-      "description": "Krótki opis encji (1-2 zdania)",
-      "salience": 0.85
-    }
-  ],
-  "links": [
-    { "source": "id_źródłowego", "target": "id_docelowego", "label": "nazwa relacji" }
-  ]
-}
-
-Pole salience (0–1) oznacza jak ważna jest encja w kontekście treści. Centralna encja ma salience 1.0.
-
-Treść do analizy:
-
-[WKLEJ TUTAJ SWOJĄ TREŚĆ]`;
+    let promptCache = null;
 
     function showPrompt() {
         const modal = document.getElementById("promptModal");
-        document.getElementById("promptText").value = PROMPT_TEXT;
+        const textarea = document.getElementById("promptText");
+
+        if (promptCache) {
+            textarea.value = promptCache;
+            modal.classList.add("active");
+            return;
+        }
+
+        textarea.value = "Ładowanie promptu...";
         modal.classList.add("active");
+
+        fetch("prompts/prompt-generate-knowledge-graph.md")
+            .then(r => r.text())
+            .then(text => {
+                // Wyciągnij treść po pierwszym "---" (pomijamy nagłówek MD)
+                const parts = text.split(/^---$/m);
+                promptCache = parts.length > 1 ? parts.slice(1).join("---").trim() : text.trim();
+                textarea.value = promptCache;
+            })
+            .catch(() => {
+                textarea.value = "Nie udało się załadować promptu.";
+            });
     }
 
     function init() {
@@ -93,7 +69,8 @@ Treść do analizy:
             if (e.target === e.currentTarget) e.currentTarget.classList.remove("active");
         });
         document.getElementById("btnCopyPrompt").addEventListener("click", () => {
-            navigator.clipboard.writeText(PROMPT_TEXT).then(() => {
+            const text = document.getElementById("promptText").value;
+            navigator.clipboard.writeText(text).then(() => {
                 const btn = document.getElementById("btnCopyPrompt");
                 btn.textContent = "Skopiowano!";
                 setTimeout(() => btn.textContent = "Kopiuj prompt", 1500);
