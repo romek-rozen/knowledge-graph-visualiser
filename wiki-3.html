@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wiki-3 — Pełna aplikacja z Wikidata</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/buttons.css">
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pako@2/dist/pako.min.js"></script>
+    <style>
+        body { display: flex; flex-direction: row; height: 100vh; overflow: hidden; }
+
+        /* Left panel — Wikidata Explorer (replaces JSON editor) */
+        .editor-panel {
+            width: 380px; min-width: 300px; background: var(--color-bg-secondary);
+            border-right: 1px solid var(--color-border-primary);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex; align-items: center; gap: var(--sp-sm);
+            padding: var(--sp-sm) var(--sp-lg);
+            border-bottom: 1px solid var(--color-border-primary);
+            background: var(--color-bg-secondary);
+        }
+        .toolbar .logo { font-weight: 700; font-size: 14px; color: var(--color-accent); }
+        .toolbar a { color: var(--color-accent); font-size: 11px; text-decoration: none; }
+        .toolbar a:hover { text-decoration: underline; }
+
+        /* Search */
+        .search-bar {
+            padding: var(--sp-sm) var(--sp-md);
+            border-bottom: 1px solid var(--color-border-primary);
+            display: flex; gap: var(--sp-xs);
+        }
+        .search-bar input[type="text"] {
+            flex: 1; padding: 7px 10px; background: var(--color-bg-tertiary); color: var(--color-text);
+            border: 1px solid var(--color-border-primary); border-radius: var(--radius-sm); font-size: 13px;
+        }
+        .search-bar input:focus { outline: none; border-color: var(--color-accent); }
+        .search-bar select {
+            padding: 7px 4px; background: var(--color-bg-tertiary); color: var(--color-text);
+            border: 1px solid var(--color-border-primary); border-radius: var(--radius-sm); font-size: 11px; width: 50px;
+        }
+        .search-bar button { padding: 7px 12px; font-size: 11px; }
+
+        /* Scrollable content */
+        .explorer-content { flex: 1; overflow-y: auto; }
+
+        /* Results */
+        .ex-result {
+            padding: 8px var(--sp-md); cursor: pointer; transition: background var(--transition);
+            border-bottom: 1px solid var(--color-border-primary);
+        }
+        .ex-result:hover { background: var(--color-border-secondary); }
+        .ex-result.selected { background: var(--color-accent); }
+        .ex-result-label { font-weight: 600; font-size: 13px; }
+        .ex-result-qid { font-size: 10px; color: var(--color-text-muted); margin-left: 4px; }
+        .ex-result.selected .ex-result-qid { color: var(--color-accent-light); }
+        .ex-result-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; }
+        .ex-result.selected .ex-result-desc { color: var(--color-text); }
+
+        /* Entity view */
+        .entity-view { padding: var(--sp-md); }
+        .entity-view-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+        .entity-view-title .qid { font-weight: 400; font-size: 11px; color: var(--color-text-muted); }
+        .entity-view-desc { font-size: 12px; color: var(--color-text-secondary); margin-bottom: var(--sp-sm); }
+        .entity-view-img { max-width: 160px; border-radius: var(--radius-md); margin-bottom: var(--sp-sm); }
+
+        .claims-bar {
+            display: flex; gap: var(--sp-sm); align-items: center; margin-bottom: var(--sp-sm); flex-wrap: wrap;
+        }
+        .claims-bar .link { font-size: 11px; color: var(--color-accent); cursor: pointer; }
+        .claims-bar .link:hover { text-decoration: underline; }
+
+        .ex-claim {
+            display: flex; align-items: center; gap: 5px; padding: 4px 0; font-size: 12px;
+        }
+        .ex-claim input[type="checkbox"] { flex-shrink: 0; accent-color: var(--color-accent); }
+        .ex-claim-prop { color: var(--color-text-muted); min-width: 100px; flex-shrink: 0; font-size: 11px; }
+        .ex-claim-arrow { color: var(--color-text-dim); font-size: 10px; }
+        .ex-claim-value { color: var(--color-text); font-size: 12px; }
+        .ex-claim-value.entity-link { color: var(--color-accent); cursor: pointer; }
+        .ex-claim-value.entity-link:hover { text-decoration: underline; }
+        .ex-claim-value.literal { color: var(--color-text-secondary); font-style: italic; }
+        .ex-claim-qid { font-size: 9px; color: var(--color-text-dim); }
+
+        /* Footer actions */
+        .editor-footer {
+            padding: var(--sp-sm) var(--sp-md);
+            border-top: 1px solid var(--color-border-primary);
+            display: flex; flex-wrap: wrap; gap: var(--sp-xs); align-items: center;
+        }
+        .editor-footer button { padding: 6px 12px; font-size: 11px; }
+
+        .added-tags { display: flex; flex-wrap: wrap; gap: 4px; padding: var(--sp-xs) var(--sp-md); }
+        .added-tag {
+            display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px;
+            background: var(--color-bg-tertiary); border: 1px solid var(--color-border-primary);
+            border-radius: var(--radius-sm); font-size: 10px; color: var(--color-text);
+        }
+        .added-tag .remove { cursor: pointer; color: var(--color-text-muted); }
+        .added-tag .remove:hover { color: var(--color-error); }
+
+        /* Resizer */
+        .resizer {
+            width: 5px; cursor: col-resize; background: var(--color-border-primary);
+            transition: background var(--transition);
+        }
+        .resizer:hover { background: var(--color-accent); }
+
+        /* Right panel — Graph */
+        .graph-panel {
+            flex: 1; position: relative; background: var(--color-bg-primary); overflow: hidden;
+        }
+        .graph-panel svg { width: 100%; height: 100%; }
+
+        .graph-title {
+            position: absolute; top: var(--sp-md); left: var(--sp-md);
+            font-size: 16px; font-weight: 700; color: var(--color-text); z-index: 10;
+        }
+
+        .graph-controls {
+            position: absolute; top: var(--sp-md); right: var(--sp-md);
+            display: flex; gap: var(--sp-sm); z-index: 10;
+        }
+        .graph-controls button { padding: 6px 10px; font-size: 11px; }
+        .graph-controls select {
+            padding: 6px 8px; background: var(--color-bg-tertiary); color: var(--color-text);
+            border: 1px solid var(--color-border-primary); border-radius: var(--radius-sm); font-size: 11px;
+        }
+
+        .legend {
+            position: absolute; bottom: var(--sp-md); left: var(--sp-md);
+            display: flex; flex-wrap: wrap; gap: var(--sp-sm); z-index: 10;
+        }
+        .legend-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--color-text-muted); }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        .graph-stats {
+            position: absolute; bottom: var(--sp-md); right: var(--sp-md);
+            font-size: 11px; color: var(--color-text-dim); z-index: 10;
+        }
+
+        .graph-empty {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            color: var(--color-text-dim); font-size: 14px; text-align: center;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: fixed; padding: 8px 12px; background: rgba(0,0,0,0.85); color: #eee;
+            border-radius: var(--radius-sm); font-size: 12px; pointer-events: none;
+            z-index: 100; display: none; max-width: 300px;
+        }
+
+        .s-loader { color: var(--color-accent); font-size: 12px; padding: var(--sp-sm) var(--sp-md); }
+        .s-error { color: var(--color-error); font-size: 12px; padding: var(--sp-sm) var(--sp-md); }
+
+        .node-menu {
+            display: none; position: fixed; z-index: 100;
+            background: var(--color-bg-secondary); border: 1px solid var(--color-border-primary);
+            border-radius: var(--radius-md); padding: var(--sp-xs); box-shadow: var(--shadow-lg);
+            min-width: 160px;
+        }
+        .node-menu.active { display: block; }
+        .node-menu button {
+            display: block; width: 100%; text-align: left; padding: 8px 12px;
+            background: none; border: none; color: var(--color-text); font-size: 12px;
+            cursor: pointer; border-radius: var(--radius-sm);
+        }
+        .node-menu button:hover { background: var(--color-border-secondary); }
+        .node-menu button.danger { color: var(--color-error); }
+        .node-menu button.danger:hover { background: rgba(255,71,87,0.1); }
+        .node-menu .separator { height: 1px; background: var(--color-border-primary); margin: var(--sp-xs) 0; }
+    </style>
+</head>
+<body>
+    <!-- LEFT: Wikidata Explorer -->
+    <div class="editor-panel" id="editorPanel">
+        <div class="toolbar">
+            <span class="logo">Wiki Explorer</span>
+            <a href="index.html">Aplikacja</a>
+            <a href="wikidata.html">Klasyczny</a>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Szukaj encji..." autofocus>
+            <select id="langSelect">
+                <option value="en" selected>EN</option>
+                <option value="pl">PL</option>
+                <option value="de">DE</option>
+                <option value="fr">FR</option>
+                <option value="es">ES</option>
+            </select>
+            <button class="btn-primary" id="searchBtn">Szukaj</button>
+        </div>
+
+        <div id="loader" class="s-loader" style="display:none">Ładowanie...</div>
+        <div id="error" class="s-error" style="display:none"></div>
+
+        <div class="explorer-content">
+            <div id="resultsList"></div>
+            <div id="entityView" class="entity-view" style="display:none">
+                <div id="entityImg"></div>
+                <div id="entityTitle" class="entity-view-title"></div>
+                <div id="entityDesc" class="entity-view-desc"></div>
+                <div class="claims-bar">
+                    <button class="btn-primary" id="addBtn" style="padding:5px 10px;font-size:11px;">Dodaj do grafu</button>
+                    <span class="link" id="selectAllBtn">zaznacz encje</span>
+                    <span class="link" id="deselectAllBtn">odznacz</span>
+                </div>
+                <div id="claimsList"></div>
+            </div>
+        </div>
+
+        <div id="addedTags" class="added-tags"></div>
+
+        <div class="editor-footer">
+            <button class="btn-secondary" id="openAppBtn" style="display:none">Otwórz w app</button>
+            <button class="btn-secondary" id="copyBtn" style="display:none">Kopiuj JSON</button>
+            <button class="btn-secondary" id="showJsonBtn" style="display:none">JSON</button>
+            <button class="btn-danger" id="clearBtn" style="display:none">Wyczyść</button>
+        </div>
+    </div>
+
+    <!-- RESIZER -->
+    <div class="resizer" id="resizer"></div>
+
+    <!-- RIGHT: Graph -->
+    <div class="graph-panel" id="graphPanel">
+        <div id="graphTitle" class="graph-title"></div>
+        <div class="graph-controls">
+            <select id="categoryFilter"><option value="">Wszystkie kategorie</option></select>
+            <button class="btn-secondary" id="resetZoomBtn">Reset</button>
+            <button class="btn-secondary" id="toggleLabelsBtn">Etykiety</button>
+        </div>
+        <svg id="graphSvg"></svg>
+        <div id="legend" class="legend"></div>
+        <div id="graphStats" class="graph-stats"></div>
+        <div id="graphEmpty" class="graph-empty">Wyszukaj encję w Wikidata<br>i dodaj powiązania do grafu</div>
+        <div id="tooltip" class="tooltip"></div>
+    </div>
+
+    <div class="node-menu" id="nodeMenu">
+        <button id="menuExplore">Eksploruj encję</button>
+        <button id="menuRefresh">Odśwież encję</button>
+        <div class="separator"></div>
+        <button id="menuRemoveNode" class="danger">Usuń węzeł</button>
+        <button id="menuRemoveSubgraph" class="danger">Usuń subgraf</button>
+    </div>
+
+    <script src="js/wikidata.js"></script>
+    <script>
+    (() => {
+        const $ = id => document.getElementById(id);
+        const esc = s => { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
+
+        let currentEntity = null;
+        let menuNodeId = null;
+        let claims = [];
+        let propertyLabels = {};
+        let entityLabels = {};
+        let graphState = { title: "", categories: {}, nodes: [], links: [] };
+        let exploredEntities = [];
+        let labelsVisible = true;
+
+        const getLang = () => $("langSelect").value;
+
+        // --- Search ---
+        $("searchBtn").addEventListener("click", doSearch);
+        $("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+
+        async function doSearch() {
+            const q = $("searchInput").value.trim();
+            if (!q) return;
+            showLoader(); hideError(); $("entityView").style.display = "none";
+            try {
+                const results = await Wikidata.search(q, getLang());
+                if (!results.length) { showError("Brak wyników."); $("resultsList").innerHTML = ""; return; }
+                $("resultsList").innerHTML = results.map(r => `
+                    <div class="ex-result" data-qid="${r.id}">
+                        <span class="ex-result-label">${esc(r.label)}</span>
+                        <span class="ex-result-qid">${r.id}</span>
+                        <div class="ex-result-desc">${esc(r.description)}</div>
+                    </div>
+                `).join("");
+                $("resultsList").querySelectorAll(".ex-result").forEach(el => {
+                    el.addEventListener("click", () => selectEntity(el.dataset.qid));
+                });
+            } catch (e) { showError("Błąd połączenia."); }
+            finally { hideLoader(); }
+        }
+
+        async function selectEntity(qid) {
+            const lang = getLang();
+            $("resultsList").querySelectorAll(".ex-result").forEach(el => {
+                el.classList.toggle("selected", el.dataset.qid === qid);
+            });
+            showLoader(); hideError();
+            try {
+                const entity = await Wikidata.getEntity(qid, lang);
+                if (!entity) { showError("Nie znaleziono."); return; }
+                currentEntity = entity;
+                claims = Wikidata.extractClaims(entity);
+                const pids = [...new Set(claims.map(c => c.pid))];
+                const qids = [...new Set(claims.filter(c => c.type === "entity").map(c => c.targetId))];
+                [propertyLabels, entityLabels] = await Promise.all([
+                    Wikidata.resolvePropertyLabels(pids, lang),
+                    Wikidata.resolveEntityLabels(qids, lang)
+                ]);
+                for (const c of claims) {
+                    if (c.type === "entity") c.targetLabel = entityLabels[c.targetId]?.label || c.targetId;
+                }
+                renderEntityView(entity, lang);
+            } catch (e) { showError("Błąd pobierania."); }
+            finally { hideLoader(); }
+        }
+
+        function renderEntityView(entity, lang) {
+            const imgClaim = claims.find(c => c.pid === "P18" && c.type === "media");
+            $("entityImg").innerHTML = imgClaim ? `<img class="entity-view-img" src="${Wikidata.getImageUrl(imgClaim.value)}" alt="">` : "";
+            $("entityTitle").innerHTML = `${esc(Wikidata.getLabel(entity, lang))} <span class="qid">${entity.id}</span>`;
+            const desc = Wikidata.getDescription(entity, lang);
+            $("entityDesc").textContent = desc || "";
+
+            $("claimsList").innerHTML = claims.map((c, i) => {
+                const propLabel = propertyLabels[c.pid] || c.pid;
+                const isEntity = c.type === "entity";
+                const valueText = isEntity ? c.targetLabel : c.value;
+                const valueClass = isEntity ? " entity-link" : " literal";
+                const clickAttr = isEntity ? ` data-drilldown="${c.targetId}"` : "";
+                const qidBadge = isEntity ? ` <span class="ex-claim-qid">${c.targetId}</span>` : "";
+                return `
+                    <div class="ex-claim">
+                        <input type="checkbox" data-index="${i}" ${isEntity ? "checked" : ""}>
+                        <span class="ex-claim-prop">${esc(propLabel)}</span>
+                        <span class="ex-claim-arrow">→</span>
+                        <span class="ex-claim-value${valueClass}"${clickAttr}>${esc(valueText)}</span>${qidBadge}
+                    </div>
+                `;
+            }).join("");
+
+            $("claimsList").querySelectorAll("[data-drilldown]").forEach(el => {
+                el.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); selectEntity(el.dataset.drilldown); });
+            });
+            $("entityView").style.display = "block";
+        }
+
+        $("selectAllBtn").addEventListener("click", () => toggleAll(true, true));
+        $("deselectAllBtn").addEventListener("click", () => toggleAll(false));
+        function toggleAll(checked, onlyEntities = false) {
+            $("claimsList").querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                const idx = +cb.dataset.index;
+                if (onlyEntities && claims[idx].type !== "entity") return;
+                cb.checked = checked;
+            });
+        }
+
+        // --- Add to graph ---
+        $("addBtn").addEventListener("click", () => {
+            const selected = [];
+            $("claimsList").querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+                selected.push(claims[+cb.dataset.index]);
+            });
+            if (!selected.length) { showError("Zaznacz powiązania."); return; }
+            hideError();
+            const lang = getLang();
+            Wikidata.mergeIntoGraph(graphState, currentEntity, selected, propertyLabels, entityLabels, lang);
+            const label = Wikidata.getLabel(currentEntity, lang);
+            if (!exploredEntities.find(e => e.id === currentEntity.id)) {
+                exploredEntities.push({ id: currentEntity.id, label });
+            }
+            renderGraph();
+            updateUI();
+        });
+
+        function updateUI() {
+            const has = graphState.nodes.length > 0;
+            ["openAppBtn", "copyBtn", "showJsonBtn", "clearBtn"].forEach(id => {
+                $(id).style.display = has ? "inline-block" : "none";
+            });
+            $("graphEmpty").style.display = has ? "none" : "block";
+            $("graphTitle").textContent = graphState.title || "";
+            $("graphStats").textContent = has ? `${graphState.nodes.length} węzłów · ${graphState.links.length} relacji` : "";
+
+            // Legend
+            $("legend").innerHTML = Object.entries(graphState.categories).map(([k, v]) =>
+                `<div class="legend-item"><div class="legend-dot" style="background:${v.color}"></div>${esc(v.label)}</div>`
+            ).join("");
+
+            // Category filter
+            const filter = $("categoryFilter");
+            const current = filter.value;
+            filter.innerHTML = '<option value="">Wszystkie kategorie</option>' +
+                Object.entries(graphState.categories).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join("");
+            filter.value = current;
+
+            // Tags
+            $("addedTags").innerHTML = exploredEntities.map(e =>
+                `<span class="added-tag">${esc(e.label)} <span class="ex-claim-qid">${e.id}</span> <span class="remove" data-remove="${e.id}">&times;</span></span>`
+            ).join("");
+            $("addedTags").querySelectorAll("[data-remove]").forEach(btn => {
+                btn.addEventListener("click", () => removeEntity(btn.dataset.remove));
+            });
+        }
+
+        function removeOrphans() {
+            if (!graphState.links.length) { graphState.nodes = []; return; }
+            const linkedIds = new Set();
+            graphState.links.forEach(l => { linkedIds.add(l.source.id || l.source); linkedIds.add(l.target.id || l.target); });
+            graphState.nodes = graphState.nodes.filter(n => linkedIds.has(n.id));
+        }
+
+        function removeNode(qid) {
+            graphState.nodes = graphState.nodes.filter(n => n.id !== qid);
+            graphState.links = graphState.links.filter(l => {
+                const s = l.source.id || l.source, t = l.target.id || l.target;
+                return s !== qid && t !== qid;
+            });
+            removeOrphans();
+            exploredEntities = exploredEntities.filter(e => e.id !== qid);
+            if (!graphState.nodes.length) { clearGraph(); return; }
+            renderGraph(); updateUI();
+        }
+
+        function removeSubgraph(qid) {
+            const toRemove = new Set([qid]);
+            let changed = true;
+            while (changed) {
+                changed = false;
+                for (const node of graphState.nodes) {
+                    if (toRemove.has(node.id)) continue;
+                    const myLinks = graphState.links.filter(l => {
+                        const s = l.source.id || l.source, t = l.target.id || l.target;
+                        return s === node.id || t === node.id;
+                    });
+                    if (!myLinks.length) continue;
+                    const allNeighborsRemoved = myLinks.every(l => {
+                        const s = l.source.id || l.source, t = l.target.id || l.target;
+                        const other = s === node.id ? t : s;
+                        return toRemove.has(other);
+                    });
+                    if (allNeighborsRemoved) { toRemove.add(node.id); changed = true; }
+                }
+            }
+            graphState.nodes = graphState.nodes.filter(n => !toRemove.has(n.id));
+            graphState.links = graphState.links.filter(l => {
+                const s = l.source.id || l.source, t = l.target.id || l.target;
+                return !toRemove.has(s) && !toRemove.has(t);
+            });
+            exploredEntities = exploredEntities.filter(e => !toRemove.has(e.id));
+            if (!graphState.nodes.length) { clearGraph(); return; }
+            renderGraph(); updateUI();
+        }
+
+        function refreshEntity(qid) { removeSubgraph(qid); selectEntity(qid); }
+        function removeEntity(qid) { removeNode(qid); }
+
+        // Context menu
+        function showNodeMenu(e, nodeId) {
+            menuNodeId = nodeId;
+            const menu = $("nodeMenu");
+            menu.style.left = e.clientX + "px";
+            menu.style.top = e.clientY + "px";
+            menu.classList.add("active");
+        }
+        function hideNodeMenu() { $("nodeMenu").classList.remove("active"); menuNodeId = null; }
+        document.addEventListener("click", hideNodeMenu);
+        $("menuExplore").addEventListener("click", () => { if (menuNodeId) selectEntity(menuNodeId); });
+        $("menuRefresh").addEventListener("click", () => { if (menuNodeId) refreshEntity(menuNodeId); });
+        $("menuRemoveNode").addEventListener("click", () => { if (menuNodeId) removeNode(menuNodeId); });
+        $("menuRemoveSubgraph").addEventListener("click", () => { if (menuNodeId) removeSubgraph(menuNodeId); });
+
+        $("clearBtn").addEventListener("click", clearGraph);
+        function clearGraph() {
+            graphState = { title: "", categories: {}, nodes: [], links: [] };
+            exploredEntities = [];
+            graphContainer.selectAll("*").remove();
+            updateUI();
+        }
+
+        // Export
+        $("openAppBtn").addEventListener("click", () => {
+            try {
+                const clean = cleanGraphState();
+                const compressed = pako.deflate(new TextEncoder().encode(JSON.stringify(clean)));
+                const base64 = btoa(String.fromCharCode(...compressed));
+                window.open("index.html#" + base64, "_blank");
+            } catch (e) { showError("Błąd kompresji."); }
+        });
+        $("copyBtn").addEventListener("click", () => {
+            navigator.clipboard.writeText(JSON.stringify(cleanGraphState(), null, 2)).then(() => {
+                $("copyBtn").textContent = "Skopiowano!";
+                setTimeout(() => $("copyBtn").textContent = "Kopiuj JSON", 1500);
+            });
+        });
+        $("showJsonBtn").addEventListener("click", () => {
+            const json = JSON.stringify(cleanGraphState(), null, 2);
+            const w = window.open("", "_blank");
+            w.document.write(`<pre style="background:#1a1a2e;color:#e0e0e0;padding:20px;font-family:monospace;font-size:13px;">${esc(json)}</pre>`);
+        });
+
+        function cleanGraphState() {
+            return {
+                title: graphState.title, categories: graphState.categories, nodes: graphState.nodes,
+                links: graphState.links.map(l => ({ source: l.source.id || l.source, target: l.target.id || l.target, label: l.label }))
+            };
+        }
+
+        // --- Resizer ---
+        const resizer = $("resizer");
+        let isResizing = false;
+        resizer.addEventListener("mousedown", e => {
+            isResizing = true; document.body.style.cursor = "col-resize"; e.preventDefault();
+        });
+        document.addEventListener("mousemove", e => {
+            if (!isResizing) return;
+            const newWidth = Math.max(250, Math.min(600, e.clientX));
+            $("editorPanel").style.width = newWidth + "px";
+        });
+        document.addEventListener("mouseup", () => {
+            if (isResizing) { isResizing = false; document.body.style.cursor = ""; renderGraph(); }
+        });
+
+        // --- D3 Full Renderer ---
+        const svg = d3.select("#graphSvg");
+        const graphContainer = svg.append("g");
+        let simulation = null;
+        const zoomBehavior = d3.zoom().on("zoom", e => graphContainer.attr("transform", e.transform));
+        svg.call(zoomBehavior);
+
+        $("resetZoomBtn").addEventListener("click", () => {
+            svg.transition().duration(500).call(zoomBehavior.transform, d3.zoomIdentity);
+        });
+
+        $("toggleLabelsBtn").addEventListener("click", () => {
+            labelsVisible = !labelsVisible;
+            graphContainer.selectAll(".node-label").attr("display", labelsVisible ? "block" : "none");
+            $("toggleLabelsBtn").textContent = labelsVisible ? "Etykiety" : "Etykiety (off)";
+        });
+
+        $("categoryFilter").addEventListener("change", () => {
+            const val = $("categoryFilter").value;
+            graphContainer.selectAll(".node-group").attr("opacity", d => !val || d.category === val ? 1 : 0.15);
+            graphContainer.selectAll(".link-group").attr("opacity", d => {
+                if (!val) return 1;
+                const s = graphState.nodes.find(n => n.id === (d.source.id || d.source));
+                const t = graphState.nodes.find(n => n.id === (d.target.id || d.target));
+                return (s?.category === val || t?.category === val) ? 1 : 0.1;
+            });
+        });
+
+        function renderGraph() {
+            graphContainer.selectAll("*").remove();
+            if (!graphState.nodes.length) return;
+
+            const width = $("graphPanel").clientWidth;
+            const height = $("graphPanel").clientHeight;
+
+            // Defs
+            graphContainer.append("defs").selectAll("marker").data(["arrow3"]).join("marker")
+                .attr("id", "arrow3").attr("viewBox", "0 -5 10 10").attr("refX", 22).attr("refY", 0)
+                .attr("markerWidth", 6).attr("markerHeight", 6).attr("orient", "auto")
+                .append("path").attr("d", "M0,-5L10,0L0,5").attr("fill", "#555");
+
+            const nodes = graphState.nodes.map(n => ({ ...n }));
+            const links = graphState.links.map(l => ({
+                source: l.source.id || l.source, target: l.target.id || l.target, label: l.label
+            }));
+            graphState.nodes = nodes;
+            graphState.links = links;
+
+            const catColors = {};
+            for (const [k, v] of Object.entries(graphState.categories)) catColors[k] = v.color;
+
+            const linkG = graphContainer.append("g").selectAll("g").data(links).join("g").attr("class", "link-group");
+            linkG.append("line").attr("stroke", "#444").attr("stroke-width", 1.5).attr("marker-end", "url(#arrow3)");
+            linkG.append("text").text(d => d.label).attr("fill", "#666").attr("font-size", 9).attr("text-anchor", "middle");
+
+            const nodeG = graphContainer.append("g").selectAll("g").data(nodes).join("g")
+                .attr("class", "node-group").attr("cursor", "pointer")
+                .call(d3.drag()
+                    .on("start", (e, d) => { if (!e.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+                    .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
+                    .on("end", (e, d) => { if (!e.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; })
+                );
+
+            const getR = d => 6 + (d.salience || 0.5) * 12;
+
+            nodeG.append("circle").attr("r", getR)
+                .attr("fill", d => catColors[d.category] || "#888")
+                .attr("stroke", "rgba(255,255,255,0.1)").attr("stroke-width", 1.5);
+
+            nodeG.append("text").attr("class", "node-label").text(d => d.label)
+                .attr("dy", d => -(getR(d) + 4))
+                .attr("text-anchor", "middle").attr("fill", "#ccc").attr("font-size", 11)
+                .attr("display", labelsVisible ? "block" : "none");
+
+            // Tooltip
+            const tooltip = $("tooltip");
+            nodeG.on("mouseover", (e, d) => {
+                tooltip.style.display = "block";
+                tooltip.innerHTML = `<strong>${esc(d.label)}</strong>${d.description ? `<br>${esc(d.description)}` : ""}<br><span style="color:#888">${d.wikidataId || d.id} · ${d.category}</span>`;
+            }).on("mousemove", e => {
+                tooltip.style.left = (e.clientX + 12) + "px";
+                tooltip.style.top = (e.clientY - 10) + "px";
+            }).on("mouseout", () => { tooltip.style.display = "none"; });
+
+            // Click = drill down, right-click = context menu
+            nodeG.on("click", (e, d) => {
+                e.stopPropagation();
+                if (d.wikidataId) selectEntity(d.wikidataId);
+            }).on("contextmenu", (e, d) => {
+                e.preventDefault(); e.stopPropagation();
+                showNodeMenu(e, d.wikidataId || d.id);
+            });
+
+            svg.on("click", () => { tooltip.style.display = "none"; });
+
+            simulation = d3.forceSimulation(nodes)
+                .force("link", d3.forceLink(links).id(d => d.id).distance(130))
+                .force("charge", d3.forceManyBody().strength(-350))
+                .force("center", d3.forceCenter(width / 2, height / 2))
+                .force("collision", d3.forceCollide().radius(d => getR(d) + 5))
+                .on("tick", () => {
+                    linkG.select("line").attr("x1", d => d.source.x).attr("y1", d => d.source.y)
+                        .attr("x2", d => d.target.x).attr("y2", d => d.target.y);
+                    linkG.select("text").attr("x", d => (d.source.x + d.target.x) / 2)
+                        .attr("y", d => (d.source.y + d.target.y) / 2);
+                    nodeG.attr("transform", d => `translate(${d.x},${d.y})`);
+                });
+        }
+
+        // Helpers
+        function showLoader() { $("loader").style.display = "block"; }
+        function hideLoader() { $("loader").style.display = "none"; }
+        function showError(msg) { $("error").textContent = msg; $("error").style.display = "block"; }
+        function hideError() { $("error").style.display = "none"; }
+    })();
+    </script>
+</body>
+</html>
