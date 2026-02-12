@@ -68,6 +68,13 @@ const Toolbar = (() => {
         document.getElementById("promptModal").addEventListener("click", (e) => {
             if (e.target === e.currentTarget) e.currentTarget.classList.remove("active");
         });
+        document.getElementById("btnShare").addEventListener("click", () => {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                const btn = document.getElementById("btnShare");
+                btn.textContent = "Skopiowano link!";
+                setTimeout(() => btn.textContent = "Udostępnij", 1500);
+            });
+        });
         document.getElementById("btnCopyPrompt").addEventListener("click", () => {
             const text = document.getElementById("promptText").value;
             navigator.clipboard.writeText(text).then(() => {

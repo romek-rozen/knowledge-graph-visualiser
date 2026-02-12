@@ -4,5 +4,6 @@ Editor.init();
 Toolbar.init();
 Resizer.init();
 
-// Load example data on start
-Editor.loadData(EXAMPLE_DATA);
+// Load from URL hash or example data
+const hashData = Editor.loadFromHash();
+Editor.loadData(hashData || EXAMPLE_DATA);
