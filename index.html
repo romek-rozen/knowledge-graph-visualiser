@@ -16,6 +16,10 @@
         <button id="btnExportJSON">Pobierz JSON</button>
         <button id="btnPrompt">Pokaż prompt</button>
         <button id="btnShare">Udostępnij</button>
+        <span class="toolbar-sep">|</span>
+        <button id="btnAddNode">+ Węzeł</button>
+        <button id="btnAddLink">+ Połączenie</button>
+        <button id="btnAddCategory">+ Kategoria</button>
         <span class="spacer"></span>
         <span class="status" id="status"></span>
     </div>
@@ -61,6 +65,127 @@
         </div>
     </div>
 
+    <!-- Node Modal -->
+    <div class="modal-overlay" id="nodeModal">
+        <div class="modal modal-form">
+            <div class="modal-header">
+                <h3 id="nodeModalTitle">Dodaj węzeł</h3>
+                <button class="modal-close" id="nodeModalClose">&times;</button>
+            </div>
+            <form id="nodeForm" class="modal-form-content">
+                <div class="form-group">
+                    <label for="nodeLabel">Nazwa *</label>
+                    <input type="text" id="nodeLabel" placeholder="np. Machine Learning" required>
+                </div>
+                <div class="form-group">
+                    <label for="nodeId">ID węzła</label>
+                    <input type="text" id="nodeId" placeholder="auto-generowane z nazwy">
+                    <span class="form-hint">Unikalne ID. Generowane automatycznie z nazwy.</span>
+                </div>
+                <div class="form-group">
+                    <label for="nodeCategory">Kategoria *</label>
+                    <select id="nodeCategory" required>
+                        <option value="">-- Wybierz kategorię --</option>
+                    </select>
+                    <a href="#" id="nodeCategoryAdd" class="form-link">+ Dodaj nową kategorię</a>
+                </div>
+                <div class="form-group">
+                    <label for="nodeDescription">Opis</label>
+                    <textarea id="nodeDescription" placeholder="Opcjonalny opis węzła..." rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Istotność (salience)</label>
+                    <div class="salience-row">
+                        <input type="range" id="nodeSalience" min="0" max="1" step="0.05" value="0.5">
+                        <span id="salienceValue">0.5</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Link Modal -->
+    <div class="modal-overlay" id="linkModal">
+        <div class="modal modal-form">
+            <div class="modal-header">
+                <h3 id="linkModalTitle">Dodaj połączenie</h3>
+                <button class="modal-close" id="linkModalClose">&times;</button>
+            </div>
+            <form id="linkForm" class="modal-form-content">
+                <div class="form-group">
+                    <label for="linkSource">Węzeł źródłowy *</label>
+                    <select id="linkSource" required>
+                        <option value="">-- Wybierz węzeł --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="linkTarget">Węzeł docelowy *</label>
+                    <select id="linkTarget" required>
+                        <option value="">-- Wybierz węzeł --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="linkLabel">Etykieta relacji</label>
+                    <input type="text" id="linkLabel" placeholder="np. jest częścią, używa, pracuje w">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal modal-form">
+            <div class="modal-header">
+                <h3 id="categoryModalTitle">Dodaj kategorię</h3>
+                <button class="modal-close" id="categoryModalClose">&times;</button>
+            </div>
+            <form id="categoryForm" class="modal-form-content">
+                <div class="form-group">
+                    <label for="categoryLabel">Nazwa kategorii *</label>
+                    <input type="text" id="categoryLabel" placeholder="np. Technologia, Osoba, Firma" required>
+                </div>
+                <div class="form-group">
+                    <label for="categoryKey">Klucz (ID)</label>
+                    <input type="text" id="categoryKey" placeholder="auto-generowane z nazwy">
+                    <span class="form-hint">Krótki identyfikator. Generowany automatycznie.</span>
+                </div>
+                <div class="form-group">
+                    <label for="categoryColor">Kolor</label>
+                    <div class="color-picker-row">
+                        <input type="color" id="categoryColor" value="#667eea">
+                        <span id="categoryColorHex">#667eea</span>
+                    </div>
+                </div>
+                <div id="categoryList" class="category-list"></div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-primary">Dodaj</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal modal-confirm">
+            <div class="modal-header">
+                <h3>Potwierdzenie</h3>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage"></p>
+            </div>
+            <div class="modal-footer modal-footer-confirm">
+                <button type="button" class="btn-secondary" id="confirmCancel">Anuluj</button>
+                <button type="button" class="btn-danger" id="confirmOk">Usuń</button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/pako@2/dist/pako.min.js"></script>
     <script src="data/example-data.js"></script>
@@ -68,6 +193,7 @@
     <script src="js/graph-renderer.js"></script>
     <script src="js/editor.js"></script>
     <script src="js/toolbar.js"></script>
+    <script src="js/graph-editor.js"></script>
     <script src="js/resizer.js"></script>
     <script src="js/app.js"></script>
 </body>

@@ -1,6 +1,18 @@
 const InfoPanel = (() => {
     const panel = () => document.getElementById("infoPanel");
 
+    function linkId(l, prop) {
+        return typeof l[prop] === "object" ? l[prop].id : l[prop];
+    }
+
+    function linkButtons(source, target, label) {
+        const esc = (s) => (s || '').replace(/"/g, '&quot;');
+        return `<div class="link-actions">` +
+            `<button data-edit-link data-source="${esc(source)}" data-target="${esc(target)}" data-label="${esc(label)}">Edytuj</button>` +
+            `<button class="btn-del" data-delete-link data-source="${esc(source)}" data-target="${esc(target)}" data-label="${esc(label)}">Usuń</button>` +
+            `</div>`;
+    }
+
     function show(d, data) {
         const categories = data.categories || {};
         const cat = categories[d.category];
@@ -18,16 +30,16 @@ const InfoPanel = (() => {
         }
         metaEl.innerHTML += `<span style="margin-left:auto;color:#bbb">id: ${d.id}</span>`;
 
+        // Action buttons for the node
+        metaEl.innerHTML += `<div class="info-actions">` +
+            `<button class="btn-edit" id="infoEditNode" data-node-id="${d.id}">Edytuj</button>` +
+            `<button class="btn-delete" id="infoDeleteNode" data-node-id="${d.id}">Usuń</button>` +
+            `</div>`;
+
         const nodeMap = Object.fromEntries(data.nodes.map(n => [n.id, n.label]));
 
-        const outgoing = data.links.filter(l => {
-            const sid = typeof l.source === "object" ? l.source.id : l.source;
-            return sid === d.id;
-        });
-        const incoming = data.links.filter(l => {
-            const tid = typeof l.target === "object" ? l.target.id : l.target;
-            return tid === d.id;
-        });
+        const outgoing = data.links.filter(l => linkId(l, 'source') === d.id);
+        const incoming = data.links.filter(l => linkId(l, 'target') === d.id);
 
         const connEl = document.getElementById("infoConnections");
         connEl.innerHTML = "";
@@ -35,8 +47,9 @@ const InfoPanel = (() => {
         if (outgoing.length) {
             let html = "<h4>Relacje wychodzące</h4><ul>";
             for (const l of outgoing) {
-                const tid = typeof l.target === "object" ? l.target.id : l.target;
-                html += `<li>— <em>${l.label}</em> → <strong>${nodeMap[tid] || tid}</strong></li>`;
+                const s = linkId(l, 'source');
+                const t = linkId(l, 'target');
+                html += `<li class="link-item"><span class="link-text">— <em>${l.label}</em> → <strong>${nodeMap[t] || t}</strong></span>${linkButtons(s, t, l.label)}</li>`;
             }
             html += "</ul>";
             connEl.innerHTML += html;
@@ -45,8 +58,9 @@ const InfoPanel = (() => {
         if (incoming.length) {
             let html = "<h4>Relacje przychodzące</h4><ul>";
             for (const l of incoming) {
-                const sid = typeof l.source === "object" ? l.source.id : l.source;
-                html += `<li><strong>${nodeMap[sid] || sid}</strong> — <em>${l.label}</em> → <strong>${d.label}</strong></li>`;
+                const s = linkId(l, 'source');
+                const t = linkId(l, 'target');
+                html += `<li class="link-item"><span class="link-text"><strong>${nodeMap[s] || s}</strong> — <em>${l.label}</em> →</span>${linkButtons(s, t, l.label)}</li>`;
             }
             html += "</ul>";
             connEl.innerHTML += html;
