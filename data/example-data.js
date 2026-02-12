@@ -1,328 +1,615 @@
 const EXAMPLE_DATA = 
 {
-  "title": "Fox Strategy - Agencja Marketingu Internetowego",
+  "title": "Roman Rozenberger - Specjalista SEO, Google Ads, AI i Automatyzacji",
   "categories": {
-    "organization": { "label": "Organizacja", "color": "#667eea" },
-    "service": { "label": "Usługi marketingowe", "color": "#00b894" },
-    "product": { "label": "Produkty edukacyjne", "color": "#fdcb6e" },
-    "platform": { "label": "Platformy i narzędzia", "color": "#e17055" },
-    "location": { "label": "Lokalizacja", "color": "#636e72" },
-    "concept": { "label": "Koncepty i strategie", "color": "#764ba2" },
-    "person": { "label": "Osoby", "color": "#fd79a8" }
+    "person": {
+      "label": "Osoby",
+      "color": "#667eea"
+    },
+    "organization": {
+      "label": "Organizacje i firmy",
+      "color": "#00b894"
+    },
+    "service": {
+      "label": "Usługi",
+      "color": "#fdcb6e"
+    },
+    "tool": {
+      "label": "Narzędzia i technologie",
+      "color": "#e17055"
+    },
+    "event": {
+      "label": "Wydarzenia",
+      "color": "#764ba2"
+    },
+    "concept": {
+      "label": "Koncepty i dziedziny",
+      "color": "#636e72"
+    },
+    "location": {
+      "label": "Lokalizacje",
+      "color": "#fd79a8"
+    },
+    "project": {
+      "label": "Projekty i produkty",
+      "color": "#00b894"
+    }
   },
   "nodes": [
     {
-      "id": "fox_strategy",
-      "label": "Fox Strategy",
+      "id": "roman_rozenberger",
+      "label": "Roman Rozenberger",
+      "category": "person",
+      "description": "Przedsiębiorca i specjalista marketingu internetowego z ponad 10-letnim doświadczeniem w SEO, Google Ads, AI i automatyzacji. Właściciel IBB MEDIA, prelegent, szkoleniowiec i konsultant dla MŚP.",
+      "salience": 1
+    },
+    {
+      "id": "ibb_media",
+      "label": "IBB MEDIA",
       "category": "organization",
-      "description": "Wrocławska agencja marketingu internetowego specjalizująca się w SEO, SEM i content marketingu. Działa w modelu samoorganizacji i oferuje kompleksowe usługi dla firm B2B oraz sklepów internetowych.",
-      "salience": 1.0
+      "description": "Główna działalność gospodarcza Romana Rozenbergera z siedzibą w Klenicy. Oferuje usługi SEO, Google Ads, automatyzacji AI, tworzenia stron i konsultacji marketingowych.",
+      "salience": 0.9
     },
     {
       "id": "seo",
-      "label": "SEO / Pozycjonowanie",
+      "label": "SEO",
       "category": "service",
-      "description": "Kluczowa usługa agencji obejmująca optymalizację stron pod kątem wyszukiwarek. Fox Strategy oferuje pozycjonowanie lokalne, zagraniczne oraz dla sklepów internetowych.",
-      "salience": 0.95
-    },
-    {
-      "id": "sem",
-      "label": "SEM",
-      "category": "service",
-      "description": "Search Engine Marketing - kompleksowe działania marketingowe w wyszukiwarkach łączące SEO z płatnymi kampaniami reklamowymi.",
+      "description": "Pozycjonowanie stron i sklepów internetowych w wyszukiwarkach. Jedna z kluczowych specjalizacji Romana, realizowana od 2010 roku.",
       "salience": 0.85
     },
     {
       "id": "google_ads",
       "label": "Google Ads",
       "category": "service",
-      "description": "Usługa prowadzenia kampanii PPC w systemie reklamowym Google. Obejmuje reklamy tekstowe, Google Shopping oraz kampanie dla aplikacji mobilnych.",
+      "description": "Kampanie reklamowe PPC w systemie Google. Roman jest certyfikowanym specjalistą Google Ads z naciskiem na rentowność i optymalizację kosztów.",
       "salience": 0.85
     },
     {
-      "id": "marketing_internetowy",
-      "label": "Marketing internetowy",
-      "category": "concept",
-      "description": "Szerokie pojęcie obejmujące wszystkie działania promocyjne w internecie - od SEO przez reklamy płatne po content marketing i social media.",
-      "salience": 0.9
-    },
-    {
-      "id": "wroclaw",
-      "label": "Wrocław",
-      "category": "location",
-      "description": "Siedziba agencji Fox Strategy przy ul. Piłsudskiego 23. Miasto jest kluczowym kontekstem lokalnym dla firmy.",
-      "salience": 0.7
-    },
-    {
-      "id": "content_marketing",
-      "label": "Content marketing",
+      "id": "automatyzacja_ai",
+      "label": "Automatyzacja i AI",
       "category": "service",
-      "description": "Usługa tworzenia wartościowych treści wspierających SEO i budujących wizerunek eksperta. Obejmuje copywriting, opisy produktów i artykuły blogowe.",
-      "salience": 0.7
+      "description": "Wdrażanie automatyzacji procesów biznesowych i wykorzystanie modeli językowych (LLM) dla MŚP. Aktualny główny kierunek rozwoju kompetencji Romana.",
+      "salience": 0.85
     },
     {
-      "id": "aso",
-      "label": "ASO (App Store Optimization)",
-      "category": "service",
-      "description": "Pozycjonowanie aplikacji mobilnych w Google Play i App Store. Fox Strategy jest jedną z nielicznych firm w Polsce specjalizujących się w tej usłudze.",
-      "salience": 0.65
-    },
-    {
-      "id": "sprytny_kurs_seo",
-      "label": "Sprytny Kurs SEO",
-      "category": "product",
-      "description": "20-godzinny kurs online z zakresu SEO stworzony dla początkujących i średnio-zaawansowanych. Dostępny w Akademii Fox Strategy.",
+      "id": "fox_strategy",
+      "label": "Fox Strategy",
+      "category": "organization",
+      "description": "Agencja SEO/SEM z Wrocławia, z którą Roman współpracuje w zakresie doradztwa projektowego i automatyzacji. Wcześniej realizował tam projekty agencyjne.",
       "salience": 0.6
     },
     {
-      "id": "sprytny_kurs_ads",
-      "label": "Sprytny Kurs Ads",
-      "category": "product",
-      "description": "40-godzinny kurs online dotyczący kampanii Google Ads. Przeznaczony dla osób chcących nauczyć się prowadzenia płatnych kampanii reklamowych.",
-      "salience": 0.55
-    },
-    {
-      "id": "akademia_fox_strategy",
-      "label": "Akademia Fox Strategy",
-      "category": "product",
-      "description": "Platforma edukacyjna oferująca kursy online z zakresu SEO i Google Ads. Stanowi rozszerzenie działalności agencji o segment szkoleniowy.",
-      "salience": 0.5
-    },
-    {
-      "id": "podcast_dbf",
-      "label": "Podcast Dziennik Budowy Firmy",
-      "category": "product",
-      "description": "Podcast biznesowo-marketingowy prowadzony przez zespół Fox Strategy od 2020 roku. Ukazuje się co 2 tygodnie.",
-      "salience": 0.5
-    },
-    {
-      "id": "sprytny_newsletter",
-      "label": "Sprytny Newsletter",
-      "category": "product",
-      "description": "Biuletyn wysyłany co 2 tygodnie zawierający porady biznesowe, nowinki branżowe i materiały edukacyjne z zakresu marketingu.",
+      "id": "adwave",
+      "label": "AdWave",
+      "category": "organization",
+      "description": "Agencja marketingowa z Zielonej Góry. Współpraca z Romanem obejmuje konsultacje, wspólne mastermindy i transfer wiedzy.",
       "salience": 0.45
-    },
-    {
-      "id": "audyt_seo",
-      "label": "Audyt SEO",
-      "category": "service",
-      "description": "Kompleksowa analiza strony internetowej pod kątem optymalizacji dla wyszukiwarek. Wskazuje błędy i rekomendacje działań.",
-      "salience": 0.6
-    },
-    {
-      "id": "audyt_google_ads",
-      "label": "Audyt Google Ads",
-      "category": "service",
-      "description": "Analiza konta reklamowego Google Ads identyfikująca nieefektywności i możliwości optymalizacji kampanii.",
-      "salience": 0.5
-    },
-    {
-      "id": "audyt_ux",
-      "label": "Audyt UX",
-      "category": "service",
-      "description": "Analiza użyteczności strony internetowej pod kątem doświadczeń użytkownika i współczynnika konwersji.",
-      "salience": 0.45
-    },
-    {
-      "id": "pozycjonowanie_niemcy",
-      "label": "Pozycjonowanie Niemcy",
-      "category": "service",
-      "description": "Specjalistyczna usługa SEO dla rynku niemieckiego obejmująca link building, copywriting po niemiecku i wsparcie prawno-księgowe.",
-      "salience": 0.55
-    },
-    {
-      "id": "pozycjonowanie_lokalne",
-      "label": "Pozycjonowanie lokalne",
-      "category": "service",
-      "description": "Optymalizacja widoczności lokalnych biznesów w wynikach wyszukiwania Google dla zapytań z intencją lokalną.",
-      "salience": 0.5
-    },
-    {
-      "id": "pozycjonowanie_sklepow",
-      "label": "Pozycjonowanie sklepów internetowych",
-      "category": "service",
-      "description": "Specjalistyczne SEO dla e-commerce uwzględniające specyfikę platform sklepowych i zachowań zakupowych użytkowników.",
-      "salience": 0.6
-    },
-    {
-      "id": "google",
-      "label": "Google",
-      "category": "platform",
-      "description": "Główna wyszukiwarka internetowa stanowiąca fundament działań SEO i SEM. Dostawca narzędzi reklamowych i analitycznych.",
-      "salience": 0.5
     },
     {
       "id": "google_analytics",
       "label": "Google Analytics",
-      "category": "platform",
-      "description": "Narzędzie analityczne Google do mierzenia ruchu i zachowań użytkowników na stronie. Fox Strategy oferuje audyty i konfigurację tego narzędzia.",
-      "salience": 0.45
+      "category": "tool",
+      "description": "System analityki internetowej, w którym Roman posiada certyfikację. Oferuje konfigurację, audyty i integracje z e-commerce.",
+      "salience": 0.7
     },
     {
-      "id": "google_play",
-      "label": "Google Play",
-      "category": "platform",
-      "description": "Sklep z aplikacjami mobilnymi na system Android. Jedna z platform dla usług ASO oferowanych przez Fox Strategy.",
-      "salience": 0.35
+      "id": "google_tag_manager",
+      "label": "Google Tag Manager",
+      "category": "tool",
+      "description": "Narzędzie do zarządzania tagami i śledzeniem na stronach. Roman wdraża GTM dla klientów, w tym na platformach jak Joomla czy WooCommerce.",
+      "salience": 0.55
     },
     {
-      "id": "app_store",
-      "label": "App Store",
-      "category": "platform",
-      "description": "Sklep z aplikacjami Apple dla urządzeń iOS. Druga kluczowa platforma dla usług ASO.",
-      "salience": 0.35
+      "id": "n8n",
+      "label": "n8n",
+      "category": "tool",
+      "description": "Platforma do automatyzacji workflow open-source. Roman wykorzystuje ją do tworzenia automatyzacji dla klientów i udostępnia własne szablony.",
+      "salience": 0.65
     },
     {
-      "id": "amazon",
-      "label": "Amazon",
-      "category": "platform",
-      "description": "Marketplace e-commerce dla którego Fox Strategy oferuje usługi Amazon SEO - optymalizacji widoczności produktów.",
-      "salience": 0.35
-    },
-    {
-      "id": "ppc",
-      "label": "PPC (Pay Per Click)",
-      "category": "concept",
-      "description": "Model rozliczeń reklam internetowych gdzie płaci się za kliknięcia. Podstawa kampanii Google Ads.",
+      "id": "make_com",
+      "label": "Make.com",
+      "category": "tool",
+      "description": "Platforma no-code do automatyzacji procesów. Jedna z technologii używanych przez Romana do wdrażania automatyzacji w firmach.",
       "salience": 0.5
     },
     {
-      "id": "konwersja",
-      "label": "Konwersja",
-      "category": "concept",
-      "description": "Kluczowy wskaźnik efektywności działań marketingowych - realizacja pożądanego celu przez użytkownika (zakup, kontakt).",
-      "salience": 0.55
+      "id": "dify",
+      "label": "Dify",
+      "category": "tool",
+      "description": "Platforma LLM Ops do tworzenia chatbotów i workflow bazujących na AI. Narzędzie wykorzystywane przez Romana w projektach AI.",
+      "salience": 0.5
     },
     {
-      "id": "link_building",
-      "label": "Link building",
-      "category": "concept",
-      "description": "Proces pozyskiwania linków zewnętrznych do strony jako element strategii SEO. Fox Strategy oferuje link building także na rynek niemiecki.",
+      "id": "flowise",
+      "label": "Flowise",
+      "category": "tool",
+      "description": "Narzędzie open-source do tworzenia workflow opartych na LLM. Roman wykorzystuje je w wersji self-hosted.",
       "salience": 0.45
     },
     {
-      "id": "social_media",
-      "label": "Social media",
-      "category": "service",
-      "description": "Usługi marketingu w mediach społecznościowych obejmujące prowadzenie profili i kampanie reklamowe Facebook Ads.",
+      "id": "semkrk",
+      "label": "semKRK",
+      "category": "event",
+      "description": "Cykliczna konferencja branży SEM w Krakowie. Roman był prelegentem na semKRK #11 (zdobył nagrodę #1) i jest sędzią konkursów.",
+      "salience": 0.6
+    },
+    {
+      "id": "wordcamp_warsaw",
+      "label": "WordCamp Warsaw 2022",
+      "category": "event",
+      "description": "Konferencja społeczności WordPress w Warszawie. Roman występował jako prelegent, dzieląc się wiedzą o SEO i SEM.",
+      "salience": 0.5
+    },
+    {
+      "id": "klenica",
+      "label": "Klenica",
+      "category": "location",
+      "description": "Miejscowość w województwie lubuskim, gdzie zarejestrowana jest firma IBB MEDIA. Siedziba działalności Romana Rozenbergera.",
+      "salience": 0.4
+    },
+    {
+      "id": "zielona_gora",
+      "label": "Zielona Góra",
+      "category": "location",
+      "description": "Główny obszar działania Romana w województwie lubuskim. Miejsce współpracy z AdWave i organizacjami lokalnymi.",
       "salience": 0.45
     },
     {
-      "id": "ewelina_podrez_siama",
-      "label": "Ewelina Podrez-Siama",
-      "category": "person",
-      "description": "Kluczowa postać Fox Strategy wymieniana w kontekście wystąpień branżowych i rekomendacji klientów jako ekspert SEO/SEM.",
-      "salience": 0.55
-    },
-    {
-      "id": "katarzyna_baranowska",
-      "label": "Katarzyna Baranowska",
-      "category": "person",
-      "description": "Osoba kontaktowa Fox Strategy odpowiedzialna za obsługę klientów. Prowadzi także warsztaty SEO.",
-      "salience": 0.4
-    },
-    {
-      "id": "konsultacje_seo",
-      "label": "Konsultacje SEO",
+      "id": "konsultacje",
+      "label": "Konsultacje",
       "category": "service",
-      "description": "Indywidualne spotkania z ekspertem omawiające bieżące i strategiczne działania SEO dla konkretnej strony.",
-      "salience": 0.45
+      "description": "Doradztwo dla firm w zakresie SEO, Google Ads, analityki i automatyzacji. Roman diagnozuje problemy i proponuje rozwiązania optymalizacyjne.",
+      "salience": 0.7
     },
     {
-      "id": "seo_dla_podcastow",
-      "label": "SEO dla podcastów",
+      "id": "szkolenia",
+      "label": "Szkolenia",
       "category": "service",
-      "description": "Niszowa usługa optymalizacji widoczności podcastów w wyszukiwarkach i platformach podcastowych.",
-      "salience": 0.4
+      "description": "Prowadzenie szkoleń wewnętrznych dla firm z zakresu analityki, SEO, Google Ads i Facebook Ads. Roman jest cenionym szkoleniowcem.",
+      "salience": 0.6
     },
     {
-      "id": "copywriting",
-      "label": "Copywriting / Webwriting",
+      "id": "google_ad_grants",
+      "label": "Google Ad Grants",
       "category": "service",
-      "description": "Tworzenie treści na strony internetowe zoptymalizowanych pod SEO. Obejmuje opisy kategorii, usług i artykuły blogowe.",
-      "salience": 0.55
+      "description": "Program Google oferujący NGO 10 000 USD miesięcznie na reklamy. Roman pomaga organizacjom pozarządowym uzyskać i wykorzystać te środki.",
+      "salience": 0.5
     },
     {
-      "id": "b2b",
-      "label": "Sektor B2B",
-      "category": "concept",
-      "description": "Business-to-business - segment klientów Fox Strategy obejmujący firmy sprzedające usługi i produkty innym firmom.",
-      "salience": 0.4
-    },
-    {
-      "id": "ecommerce",
-      "label": "E-commerce / Sklepy internetowe",
-      "category": "concept",
-      "description": "Sektor handlu elektronicznego będący kluczowym obszarem specjalizacji Fox Strategy w zakresie SEO i Google Ads.",
+      "id": "wordpress",
+      "label": "WordPress",
+      "category": "tool",
+      "description": "System CMS, na którym Roman tworzy strony internetowe. Aktywny członek społeczności WordPress w Polsce.",
       "salience": 0.55
     },
     {
       "id": "analityka_internetowa",
       "label": "Analityka internetowa",
-      "category": "service",
-      "description": "Usługi związane z mierzeniem i analizą danych z witryn internetowych. Obejmuje konfigurację i audyt Google Analytics.",
+      "category": "concept",
+      "description": "Dziedzina obejmująca mierzenie i analizę danych z witryn. Kluczowa kompetencja Romana, na której opiera decyzje optymalizacyjne.",
+      "salience": 0.7
+    },
+    {
+      "id": "llm",
+      "label": "LLM (Large Language Models)",
+      "category": "concept",
+      "description": "Duże modele językowe (GPT, Claude) wykorzystywane przez Romana w projektach automatyzacji i tworzenia narzędzi AI.",
+      "salience": 0.6
+    },
+    {
+      "id": "github_projekty",
+      "label": "Projekty GitHub",
+      "category": "project",
+      "description": "Repozytoria open-source Romana na GitHubie, w tym ai-overview-extractor, siteFocusOllama, google-ads-generator-with-ai-assistants.",
+      "salience": 0.55
+    },
+    {
+      "id": "ai_overview_extractor",
+      "label": "AI Overview Extractor",
+      "category": "project",
+      "description": "Narzędzie JavaScript do ekstrakcji AI Overview z wyników wyszukiwania Google. Projekt open-source Romana na GitHubie.",
       "salience": 0.45
+    },
+    {
+      "id": "site_focus_ollama",
+      "label": "siteFocusOllama",
+      "category": "project",
+      "description": "Projekt Python wykorzystujący lokalne modele LLM (Ollama) do analizy stron. Narzędzie open-source autorstwa Romana.",
+      "salience": 0.45
+    },
+    {
+      "id": "google_ads_generator_ai",
+      "label": "Google Ads Generator with AI",
+      "category": "project",
+      "description": "Narzędzie wykorzystujące agentów AI do generowania zgodnych z polityką reklam Google Ads. Crawluje strony i waliduje limity.",
+      "salience": 0.5
+    },
+    {
+      "id": "ai_devs",
+      "label": "AI Devs",
+      "category": "event",
+      "description": "Program edukacyjny o AI, w którym uczestniczy Roman. Prowadzony przez Adama Gospodarczyka i społeczność deweloperów AI.",
+      "salience": 0.45
+    },
+    {
+      "id": "rentownosc",
+      "label": "Rentowność",
+      "category": "concept",
+      "description": "Kluczowa wartość w podejściu Romana do marketingu. Wszystkie działania ocenia przez pryzmat zwrotu z inwestycji i zysku klienta.",
+      "salience": 0.6
+    },
+    {
+      "id": "msp",
+      "label": "MŚP (Mikro, Małe, Średnie Przedsiębiorstwa)",
+      "category": "concept",
+      "description": "Główna grupa docelowa usług Romana. Specjalizuje się w rozwiązaniach dopasowanych do budżetów i potrzeb mniejszych firm.",
+      "salience": 0.55
+    },
+    {
+      "id": "ngo",
+      "label": "Organizacje pozarządowe (NGO)",
+      "category": "concept",
+      "description": "Sektor, któremu Roman pomaga w ramach Google for Nonprofits. Tworzy strony i prowadzi kampanie Ad Grants dla NGO.",
+      "salience": 0.45
+    },
+    {
+      "id": "qdrant",
+      "label": "Qdrant",
+      "category": "tool",
+      "description": "Wektorowa baza danych open-source do systemów RAG. Narzędzie wykorzystywane przez Romana w projektach AI.",
+      "salience": 0.4
+    },
+    {
+      "id": "supabase",
+      "label": "Supabase",
+      "category": "tool",
+      "description": "Platforma backend-as-a-service z obsługą wektorowych baz danych. Roman wykorzystuje ją w projektach AI i automatyzacji.",
+      "salience": 0.4
+    },
+    {
+      "id": "scrapy",
+      "label": "Scrapy",
+      "category": "tool",
+      "description": "Framework Python do web scrapingu. Narzędzie wykorzystywane przez Romana do automatyzacji pozyskiwania danych.",
+      "salience": 0.4
+    },
+    {
+      "id": "ai_seo",
+      "label": "AI SEO",
+      "category": "concept",
+      "description": "Optymalizacja treści pod kątem AI i LLM. Roman opracował framework AI SEO Checklist z 5 warstwami optymalizacji.",
+      "salience": 0.55
+    },
+    {
+      "id": "facebook_ads",
+      "label": "Facebook Ads",
+      "category": "service",
+      "description": "Kampanie reklamowe w systemie Meta. Roman prowadzi kampanie i szkoli firmy z wykorzystania Facebook Ads.",
+      "salience": 0.5
     }
   ],
   "links": [
-    { "source": "fox_strategy", "target": "seo", "label": "świadczy usługę" },
-    { "source": "fox_strategy", "target": "sem", "label": "świadczy usługę" },
-    { "source": "fox_strategy", "target": "google_ads", "label": "świadczy usługę" },
-    { "source": "fox_strategy", "target": "content_marketing", "label": "świadczy usługę" },
-    { "source": "fox_strategy", "target": "aso", "label": "specjalizuje się w" },
-    { "source": "fox_strategy", "target": "wroclaw", "label": "ma siedzibę w" },
-    { "source": "fox_strategy", "target": "marketing_internetowy", "label": "działa w branży" },
-    { "source": "fox_strategy", "target": "akademia_fox_strategy", "label": "prowadzi" },
-    { "source": "fox_strategy", "target": "podcast_dbf", "label": "produkuje" },
-    { "source": "fox_strategy", "target": "sprytny_newsletter", "label": "wydaje" },
-    { "source": "fox_strategy", "target": "ewelina_podrez_siama", "label": "reprezentowana przez" },
-    { "source": "fox_strategy", "target": "katarzyna_baranowska", "label": "zatrudnia" },
-    { "source": "fox_strategy", "target": "b2b", "label": "obsługuje sektor" },
-    { "source": "fox_strategy", "target": "ecommerce", "label": "obsługuje sektor" },
-    { "source": "seo", "target": "marketing_internetowy", "label": "jest częścią" },
-    { "source": "seo", "target": "google", "label": "optymalizuje dla" },
-    { "source": "seo", "target": "pozycjonowanie_lokalne", "label": "obejmuje" },
-    { "source": "seo", "target": "pozycjonowanie_sklepow", "label": "obejmuje" },
-    { "source": "seo", "target": "pozycjonowanie_niemcy", "label": "obejmuje" },
-    { "source": "seo", "target": "link_building", "label": "wykorzystuje" },
-    { "source": "seo", "target": "konwersja", "label": "wpływa na" },
-    { "source": "sem", "target": "seo", "label": "obejmuje" },
-    { "source": "sem", "target": "google_ads", "label": "obejmuje" },
-    { "source": "google_ads", "target": "google", "label": "jest produktem" },
-    { "source": "google_ads", "target": "ppc", "label": "działa w modelu" },
-    { "source": "google_ads", "target": "konwersja", "label": "mierzy" },
-    { "source": "aso", "target": "google_play", "label": "optymalizuje dla" },
-    { "source": "aso", "target": "app_store", "label": "optymalizuje dla" },
-    { "source": "content_marketing", "target": "copywriting", "label": "obejmuje" },
-    { "source": "content_marketing", "target": "seo", "label": "wspiera" },
-    { "source": "akademia_fox_strategy", "target": "sprytny_kurs_seo", "label": "oferuje" },
-    { "source": "akademia_fox_strategy", "target": "sprytny_kurs_ads", "label": "oferuje" },
-    { "source": "sprytny_kurs_seo", "target": "seo", "label": "uczy o" },
-    { "source": "sprytny_kurs_ads", "target": "google_ads", "label": "uczy o" },
-    { "source": "audyt_seo", "target": "seo", "label": "analizuje" },
-    { "source": "audyt_google_ads", "target": "google_ads", "label": "analizuje" },
-    { "source": "audyt_ux", "target": "konwersja", "label": "optymalizuje" },
-    { "source": "pozycjonowanie_niemcy", "target": "link_building", "label": "obejmuje" },
-    { "source": "pozycjonowanie_niemcy", "target": "copywriting", "label": "wymaga" },
-    { "source": "pozycjonowanie_sklepow", "target": "ecommerce", "label": "dedykowane dla" },
-    { "source": "google_analytics", "target": "analityka_internetowa", "label": "jest narzędziem" },
-    { "source": "google_analytics", "target": "google", "label": "jest produktem" },
-    { "source": "analityka_internetowa", "target": "konwersja", "label": "mierzy" },
-    { "source": "fox_strategy", "target": "audyt_seo", "label": "świadczy usługę" },
-    { "source": "fox_strategy", "target": "audyt_google_ads", "label": "świadczy usługę" },
-    { "source": "fox_strategy", "target": "audyt_ux", "label": "świadczy usługę" },
-    { "source": "fox_strategy", "target": "konsultacje_seo", "label": "świadczy usługę" },
-    { "source": "fox_strategy", "target": "social_media", "label": "świadczy usługę" },
-    { "source": "fox_strategy", "target": "analityka_internetowa", "label": "świadczy usługę" },
-    { "source": "fox_strategy", "target": "seo_dla_podcastow", "label": "specjalizuje się w" },
-    { "source": "konsultacje_seo", "target": "seo", "label": "dotyczy" },
-    { "source": "amazon", "target": "ecommerce", "label": "jest platformą" },
-    { "source": "fox_strategy", "target": "amazon", "label": "oferuje SEO dla" },
-    { "source": "ewelina_podrez_siama", "target": "seo", "label": "jest ekspertem od" },
-    { "source": "katarzyna_baranowska", "target": "seo", "label": "prowadzi warsztaty z" },
-    { "source": "ppc", "target": "marketing_internetowy", "label": "jest modelem w" },
-    { "source": "link_building", "target": "seo", "label": "jest elementem" },
-    { "source": "copywriting", "target": "seo", "label": "wspiera" }
+    {
+      "source": "roman_rozenberger",
+      "target": "ibb_media",
+      "label": "jest właścicielem"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "seo",
+      "label": "specjalizuje się w"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "google_ads",
+      "label": "specjalizuje się w"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "automatyzacja_ai",
+      "label": "specjalizuje się w"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "fox_strategy",
+      "label": "współpracuje z"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "adwave",
+      "label": "współpracuje z"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "google_analytics",
+      "label": "posiada certyfikację"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "google_ads",
+      "label": "posiada certyfikację"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "semkrk",
+      "label": "był prelegentem na"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "semkrk",
+      "label": "jest sędzią na"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "wordcamp_warsaw",
+      "label": "był prelegentem na"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "klenica",
+      "label": "mieszka w"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "zielona_gora",
+      "label": "działa w regionie"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "konsultacje",
+      "label": "świadczy"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "szkolenia",
+      "label": "prowadzi"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "github_projekty",
+      "label": "tworzy"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "ai_devs",
+      "label": "uczestniczy w"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "msp",
+      "label": "obsługuje"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "ngo",
+      "label": "wspiera"
+    },
+    {
+      "source": "roman_rozenberger",
+      "target": "rentownosc",
+      "label": "koncentruje się na"
+    },
+    {
+      "source": "ibb_media",
+      "target": "seo",
+      "label": "oferuje"
+    },
+    {
+      "source": "ibb_media",
+      "target": "google_ads",
+      "label": "oferuje"
+    },
+    {
+      "source": "ibb_media",
+      "target": "automatyzacja_ai",
+      "label": "oferuje"
+    },
+    {
+      "source": "ibb_media",
+      "target": "konsultacje",
+      "label": "oferuje"
+    },
+    {
+      "source": "ibb_media",
+      "target": "szkolenia",
+      "label": "oferuje"
+    },
+    {
+      "source": "ibb_media",
+      "target": "klenica",
+      "label": "ma siedzibę w"
+    },
+    {
+      "source": "seo",
+      "target": "analityka_internetowa",
+      "label": "wymaga"
+    },
+    {
+      "source": "seo",
+      "target": "wordpress",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "seo",
+      "target": "ai_seo",
+      "label": "ewoluuje w kierunku"
+    },
+    {
+      "source": "google_ads",
+      "target": "google_analytics",
+      "label": "integruje się z"
+    },
+    {
+      "source": "google_ads",
+      "target": "google_tag_manager",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "google_ads",
+      "target": "rentownosc",
+      "label": "optymalizuje pod kątem"
+    },
+    {
+      "source": "automatyzacja_ai",
+      "target": "n8n",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "automatyzacja_ai",
+      "target": "make_com",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "automatyzacja_ai",
+      "target": "dify",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "automatyzacja_ai",
+      "target": "flowise",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "automatyzacja_ai",
+      "target": "llm",
+      "label": "bazuje na"
+    },
+    {
+      "source": "llm",
+      "target": "qdrant",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "llm",
+      "target": "supabase",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "github_projekty",
+      "target": "ai_overview_extractor",
+      "label": "zawiera"
+    },
+    {
+      "source": "github_projekty",
+      "target": "site_focus_ollama",
+      "label": "zawiera"
+    },
+    {
+      "source": "github_projekty",
+      "target": "google_ads_generator_ai",
+      "label": "zawiera"
+    },
+    {
+      "source": "ai_overview_extractor",
+      "target": "ai_seo",
+      "label": "wspiera"
+    },
+    {
+      "source": "site_focus_ollama",
+      "target": "llm",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "google_ads_generator_ai",
+      "target": "google_ads",
+      "label": "automatyzuje"
+    },
+    {
+      "source": "google_ads_generator_ai",
+      "target": "llm",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "fox_strategy",
+      "target": "seo",
+      "label": "świadczy usługi"
+    },
+    {
+      "source": "fox_strategy",
+      "target": "automatyzacja_ai",
+      "label": "współpracuje w zakresie"
+    },
+    {
+      "source": "adwave",
+      "target": "zielona_gora",
+      "label": "działa w"
+    },
+    {
+      "source": "google_ad_grants",
+      "target": "ngo",
+      "label": "dedykowane dla"
+    },
+    {
+      "source": "google_ad_grants",
+      "target": "google_ads",
+      "label": "jest częścią"
+    },
+    {
+      "source": "konsultacje",
+      "target": "analityka_internetowa",
+      "label": "obejmuje"
+    },
+    {
+      "source": "konsultacje",
+      "target": "rentownosc",
+      "label": "koncentruje się na"
+    },
+    {
+      "source": "szkolenia",
+      "target": "seo",
+      "label": "obejmują"
+    },
+    {
+      "source": "szkolenia",
+      "target": "google_ads",
+      "label": "obejmują"
+    },
+    {
+      "source": "szkolenia",
+      "target": "facebook_ads",
+      "label": "obejmują"
+    },
+    {
+      "source": "n8n",
+      "target": "msp",
+      "label": "dostosowane do"
+    },
+    {
+      "source": "analityka_internetowa",
+      "target": "google_analytics",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "analityka_internetowa",
+      "target": "google_tag_manager",
+      "label": "wykorzystuje"
+    },
+    {
+      "source": "ai_seo",
+      "target": "llm",
+      "label": "optymalizuje pod"
+    },
+    {
+      "source": "scrapy",
+      "target": "seo",
+      "label": "wspiera"
+    },
+    {
+      "source": "semkrk",
+      "target": "seo",
+      "label": "dotyczy tematyki"
+    },
+    {
+      "source": "semkrk",
+      "target": "google_ads",
+      "label": "dotyczy tematyki"
+    },
+    {
+      "source": "wordcamp_warsaw",
+      "target": "wordpress",
+      "label": "dotyczy"
+    }
   ]
 };
 
