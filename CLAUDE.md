@@ -1,5 +1,7 @@
 # Knowledge Graph Vizualizer
 
+Github: https://github.com/romek-rozen/knowledge-graph-visualiser
+
 ## Projekt
 Aplikacja webowa do tworzenia i podglądu interaktywnych grafów wiedzy (styl Mermaid Live Editor). Lewy panel: edytor JSON, prawy panel: wizualizacja D3.js z live preview.
 
@@ -48,6 +50,8 @@ prompts/               — prompty do LLM (entity extraction, generowanie grafu)
 ```
 
 `salience` (0–1, opcjonalne) — istotność encji. Wpływa na rozmiar węzła w wizualizacji. Generowane przez prompt z metodologią entity extraction (prompt.md).
+
+
 
 ## Hosting
 - **Repo**: `ssh://git@repo.nimblio.work:222/roman/grafy-wiedzy.git`
