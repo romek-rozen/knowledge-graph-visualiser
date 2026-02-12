@@ -10,13 +10,23 @@ Aplikacja webowa do tworzenia i podglądu interaktywnych grafów wiedzy (styl Me
 
 ## Struktura
 ```
-css/style.css          — style aplikacji
-js/app.js              — punkt wejścia, init modułów
-js/graph-renderer.js   — rendering grafu D3.js (GraphRenderer)
-js/info-panel.js       — panel info po kliknięciu węzła (InfoPanel)
-js/editor.js           — edytor JSON, parsowanie, status (Editor)
-js/toolbar.js          — przyciski: nowy/import/eksport (Toolbar)
-js/resizer.js          — przeciąganie granicy paneli (Resizer)
+css/
+  variables.css        — zmienne CSS (kolory, spacing, fonty, cienie, transitions)
+  base.css             — reset, body, layout
+  toolbar.css          — toolbar i przyciski nawigacji
+  editor.css           — panel edytora JSON, resizer
+  graph.css            — panel grafu, elementy D3, legenda
+  panels.css           — info panel, tooltip
+  modals.css           — modale, formularze
+  buttons.css          — warianty przycisków (primary, secondary, danger)
+js/
+  app.js               — punkt wejścia, init modułów
+  graph-renderer.js    — rendering grafu D3.js (GraphRenderer)
+  graph-editor.js      — CRUD węzłów, połączeń, kategorii (GraphEditor)
+  info-panel.js        — panel info po kliknięciu węzła (InfoPanel)
+  editor.js            — edytor JSON, parsowanie, status (Editor)
+  toolbar.js           — przyciski: nowy/import/eksport (Toolbar)
+  resizer.js           — przeciąganie granicy paneli (Resizer)
 data/example-data.js   — dane przykładowe (EXAMPLE_DATA, NEW_GRAPH)
 prompts/               — prompty do LLM (entity extraction, generowanie grafu)
 ```
