@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Graph Editor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="toolbar">
+        <span class="logo">Knowledge Graph Editor</span>
+        <button id="btnNew">Nowy</button>
+        <button id="btnExample">Przykład</button>
+        <input type="file" id="fileInput" accept=".json" style="display:none">
+        <button id="btnImport">Importuj JSON</button>
+        <button id="btnExportJSON">Pobierz JSON</button>
+        <button id="btnPrompt">Pokaż prompt</button>
+        <span class="spacer"></span>
+        <span class="status" id="status"></span>
+    </div>
+
+    <div class="main">
+        <div class="editor-panel">
+            <textarea id="editor" spellcheck="false" placeholder="Wklej lub edytuj JSON grafu..."></textarea>
+        </div>
+        <div class="resizer" id="resizer"></div>
+        <div class="graph-panel">
+            <div class="graph-title" id="graphTitle"></div>
+            <div class="graph-controls">
+                <select id="categoryFilter"><option value="all">Wszystkie kategorie</option></select>
+                <button id="btnReset">Reset</button>
+                <button id="btnLabels">Etykiety</button>
+            </div>
+            <svg id="graph"></svg>
+            <div class="legend" id="legend"></div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <div class="info-panel" id="infoPanel">
+        <button class="info-close" id="infoClose">&times;</button>
+        <h3 id="infoLabel"></h3>
+        <div class="info-meta" id="infoMeta"></div>
+        <p id="infoDescription"></p>
+        <div class="info-connections" id="infoConnections"></div>
+    </div>
+
+    <div class="modal-overlay" id="promptModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Prompt do generowania grafu wiedzy</h3>
+                <button class="modal-close" id="promptModalClose">&times;</button>
+            </div>
+            <p class="modal-hint">Skopiuj poniższy prompt i wklej go do dowolnego LLM (ChatGPT, Claude, Gemini). Pod spodem wklej swoją treść.</p>
+            <textarea class="modal-textarea" id="promptText" readonly></textarea>
+            <div class="modal-footer">
+                <button id="btnCopyPrompt">Kopiuj prompt</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="data/example-data.js"></script>
+    <script src="js/info-panel.js"></script>
+    <script src="js/graph-renderer.js"></script>
+    <script src="js/editor.js"></script>
+    <script src="js/toolbar.js"></script>
+    <script src="js/resizer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
